@@ -55,10 +55,15 @@ export async function findMedia(selection, signal) {
 
 const aliases = ["Atlas", "Pulse", "Orbit", "Vega", "Luna", "Echo", "Sol", "Zenith"];
 
-// Only the built-in, opt-in embed may load without a sandbox.
 export function isEmber(source) {
-  return source.type === "embed" && source.requiresPopupConsent === true &&
+  return source?.type === "embed" &&
     new URL(source.url).origin === "https://embed.thugtv.cc";
+}
+
+export function emberFailed(event, frameWindow) {
+  return !!frameWindow && event.source === frameWindow &&
+    event.origin === "https://embed.thugtv.cc" && event.data?.source === "thugtv" &&
+    ["blocked", "unavailable"].includes(event.data.type);
 }
 
 export function withAlias(source, index) {

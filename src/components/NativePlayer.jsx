@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { findMedia, librarySources, withAlias, isEmber } from "../mediaLibrary";
+import { useEffect, useRef, useState } from "react";
+import { findMedia, librarySources, withAlias, isEmber, emberFailed } from "../mediaLibrary";
 import { Play, RefreshCw, Server } from "lucide-react";
 import MediaPlayer from "./MediaPlayer";
 
@@ -73,6 +73,26 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
     setAttempt((value) => value + 1);
   };
   const media = result.sources[selected];
+  const frame = useRef(null);
+  const [fallbackNotice, setFallbackNotice] = useState("");
+  useEffect(() => {
+    if (!isEmber(media) || openedEmbed !== media.url) return;
+    const onMessage = event => {
+      if (!emberFailed(event, frame.current?.contentWindow)) return;
+      const next = result.sources.findIndex(source => !isEmber(source));
+      if (next < 0) {
+        setOpenedEmbed(null);
+        setFallbackNotice("Ember is unavailable with popup protection on.");
+        return;
+      }
+      setFallbackNotice(`Ember unavailable. Switched to ${result.sources[next].name}.`);
+      setSelected(next);
+      setOpenedEmbed(result.sources[next].url);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [media, openedEmbed, result.sources]);
+
   if (!media) return (
     <div className="player-empty" role="status">
       {result.loading ? <>
@@ -88,6 +108,7 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
   const onlyEmbeds = result.sources.every(item => item.type === "embed");
   const switchServer = (index) => {
     if (index === selected && ember) return;
+    setFallbackNotice("");
     setSelected(index);
     const target = result.sources[index];
     setOpenedEmbed(isEmber(target) ? null : target.url);
@@ -101,7 +122,7 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
             <span className="eyebrow">{media.name} Cinema</span>
             <h2>{title}</h2>
             <p>{ember
-              ? "This server may show ads and open new tabs. Popup protection is off for this player only."
+              ? "Popups are blocked. If Ember can’t play, we’ll try another server."
               : <>{onlyEmbeds && "Built-in playback is unavailable for this title. "}This stream may contain ads. ChanduFlix blocks popups.</>}
             </p>
             <button className="primary-button" onClick={() => setOpenedEmbed(media.url)}>
@@ -109,13 +130,14 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
             </button>
           </div>
         ) : <iframe
+          ref={frame}
           key={media.url}
           src={media.url}
           title={`${title} on ${media.name}`}
           allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
           allowFullScreen
           referrerPolicy={ember ? "origin" : "no-referrer"}
-          sandbox={ember ? undefined : "allow-scripts allow-same-origin allow-presentation"}
+          sandbox="allow-scripts allow-same-origin allow-presentation"
         />}
       </section>
     ) : (
@@ -136,6 +158,7 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
     )}
     <div className="server-strip" role="group" aria-label="Playback servers">
       <span><Server size={18} /> Servers</span>
+      {fallbackNotice && <small role="status">{fallbackNotice}</small>}
       {result.sources.map((source, index) => (
         <button key={source.url} aria-pressed={selected === index} onClick={() => switchServer(index)}>
           {selected === index && <Play size={13} fill="currentColor" />}

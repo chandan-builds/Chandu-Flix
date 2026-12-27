@@ -11,7 +11,7 @@ test("native provider outages leave a sandbox player for the exact movie or epis
     const [source, ember] = await resolveSources(new URLSearchParams(query), null);
     assert.equal(source.type, "embed");
     assert.equal(source.requiresPopupConsent, undefined);
-    assert.equal(ember.requiresPopupConsent, true);
+    assert.equal(ember.requiresPopupConsent, undefined);
     assert.equal(new URL(ember.url).origin, "https://embed.thugtv.cc");
     assert.equal(new URL(ember.url).pathname, episode ? "/tv/456/2/13" : "/movie/123");
     const url = new URL(source.url);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { librarySources, selectMedia, withAlias, isEmber } from "./mediaLibrary.js";
+import { librarySources, selectMedia, withAlias, isEmber, emberFailed } from "./mediaLibrary.js";
 
 test("movie and episode IDs select exact resources, never a title search fallback", () => {
   const library = {
@@ -81,9 +81,14 @@ test("server labels hide provider names and keep resolution badges", () => {
   assert.equal(withAlias({ type: "embed", url: "https://cinesrc.st/embed/movie/1" }, 2).name, "Nova");
 });
 
-test("only the designated Ember origin and server flag allow popup consent", () => {
-  const item = { type: "embed", url: "https://embed.thugtv.cc/tv/101352/5/1" };
-  assert.equal(isEmber(item), false);
-  assert.equal(isEmber({ ...item, requiresPopupConsent: true }), true);
-  assert.equal(isEmber({ ...item, requiresPopupConsent: true, url: "https://embed.thugtv.cc.example/" }), false);
+test("only the active Ember frame can report a blocked or unavailable stream", () => {
+  const frame = {};
+  const origin = "https://embed.thugtv.cc";
+  const event = { source: frame, origin, data: { source: "thugtv", type: "blocked" } };
+  assert.ok(isEmber({ type: "embed", url: origin + "/tv/101352/5/1" }));
+  assert.ok(emberFailed(event, frame));
+  assert.ok(emberFailed({ ...event, data: { source: "thugtv", type: "unavailable" } }, frame));
+  assert.equal(emberFailed(event, {}), false);
+  assert.equal(emberFailed({ ...event, origin: origin + ".example" }, frame), false);
+  assert.equal(emberFailed({ ...event, data: { source: "thugtv", type: "progress" } }, frame), false);
 });

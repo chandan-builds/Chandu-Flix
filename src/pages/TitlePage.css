@@ -152,7 +152,8 @@
 }
 .server-strip button:hover { background: #393939; }
 .server-strip button[aria-pressed=true] { background: #c70917; }
-.server-strip small { border: 1px solid #ffffff55; border-radius: 4px; padding: 1px 4px; }
+.server-strip > [role="status"] { font-size: .8rem; color: #ddd; max-width: 34vw; }
+.server-strip button small { border: 1px solid #ffffff55; border-radius: 4px; padding: 1px 4px; }
 @media (max-width: 600px) {
   .server-strip > span { font-size: 0; gap: 0; margin-right: 2px; }
   .server-strip button { padding: 0 12px; }
