@@ -1,3 +1,5 @@
+import { LOW_MEMORY } from "./device";
+
 const API_KEY =
   import.meta.env.VITE_TMDB_API_KEY || "e1e4daa6fae8499bb36b579d3c7890d1";
 const BASE_URL = "/tmdb";
@@ -8,13 +10,13 @@ export const TMDB_IMAGE = {
     path
       ? path.startsWith("https://")
         ? path
-        : `${IMAGE_BASE}/original${path}`
+        : `${IMAGE_BASE}/${LOW_MEMORY ? "w1280" : "original"}${path}`
       : null,
   poster: (path) =>
     path
       ? path.startsWith("https://")
         ? path
-        : `${IMAGE_BASE}/w500${path}`
+        : `${IMAGE_BASE}/${LOW_MEMORY ? "w342" : "w500"}${path}`
       : null,
   thumbnail: (path) =>
     path

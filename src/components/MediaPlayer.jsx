@@ -19,7 +19,22 @@ import { getProgress, saveProgress } from "../watchHistory";
 import { TMDB_IMAGE } from "../tmdb";
 import { subtitleAsVtt } from "../subtitles";
 import { startAutomatically } from "../autoplay";
+import { IS_TV, LOW_MEMORY } from "../device";
+import { moveFocus } from "../tvRemote";
 import "./MediaPlayer.css";
+
+// hls.js keeps everything already watched unless told otherwise, which fills a
+// TV's memory during long sessions.
+const HLS_OPTIONS = LOW_MEMORY
+  ? {
+      maxBufferLength: 30,
+      maxMaxBufferLength: 30,
+      backBufferLength: 10,
+      capLevelToPlayerSize: true,
+    }
+  : { backBufferLength: 90 };
+// Playback this long without trouble earns a fresh set of retries.
+const HEALTHY_MS = 60000;
 
 const formatTime = (value) => {
   const seconds = Math.max(0, Math.floor(value || 0));
@@ -61,6 +76,7 @@ export default function MediaPlayer({
     hideTimer = useRef(null),
     recoveryTimer = useRef(null),
     recoveryCount = useRef(0),
+    lastRecovery = useRef(0),
     recoveryPosition = useRef(null),
     resumeAfterRecovery = useRef(false),
     uploadedTrackElement = useRef(null),
@@ -166,17 +182,21 @@ export default function MediaPlayer({
             setFailure("This browser cannot play this stream.");
             return;
           }
-          const hls = new Hls();
-          let networkRetries = 0;
+          const hls = new Hls(HLS_OPTIONS);
+          let retries = 0, lastRetry = 0;
           hlsRef.current = hls;
           hls.loadSource(effectiveSource.url);
           hls.attachMedia(element);
           hls.on(Hls.Events.ERROR, (_, data) => {
             if (!data.fatal) return;
-            if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRetries < 2) {
-              networkRetries += 1;
+            if (Date.now() - lastRetry > HEALTHY_MS) retries = 0;
+            const network = data.type === Hls.ErrorTypes.NETWORK_ERROR;
+            if ((network || data.type === Hls.ErrorTypes.MEDIA_ERROR) && retries < 2) {
+              retries += 1;
+              lastRetry = Date.now();
               setBuffering(true);
-              hls.startLoad();
+              if (network) hls.startLoad();
+              else hls.recoverMediaError();
             } else setFailure("The video could not be loaded. Please try again.");
           });
           hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, () => {
@@ -292,6 +312,8 @@ export default function MediaPlayer({
     }
   };
   const handleMediaError = () => {
+    if (Date.now() - lastRecovery.current > HEALTHY_MS) recoveryCount.current = 0;
+    lastRecovery.current = Date.now();
     if (recoveryCount.current >= 2) {
       setBuffering(false);
       setFailure("The video could not be loaded after retrying. Please try again.");
@@ -422,7 +444,49 @@ export default function MediaPlayer({
     (item) => String(item.id) === String(episodeValue),
   );
   const nextEpisode = currentIndex >= 0 ? episodes[currentIndex + 1] : null;
+  const turnSoundOn = () => {
+    video.current.muted = false;
+    setMuted(false);
+    setAutoplayMuted(false);
+  };
+  // Remote control: with the controls hidden the arrows seek and OK pauses. Up or
+  // down opens the controls, where the arrows move between buttons.
+  const remote = (event) => {
+    const { key, target } = event;
+    const step = key === "ArrowLeft" ? -10 : key === "ArrowRight" ? 10 : 0;
+    if (target === shell.current) {
+      if (step) seek(video.current.currentTime + step);
+      else if (key === "Enter") {
+        if (autoplayMuted) turnSoundOn();
+        else togglePlay();
+      } else if (key === "ArrowUp" || key === "ArrowDown")
+        shell.current.querySelector(".primary-control").focus();
+      else return false;
+    } else if (step && target.matches("input[type=range]")) {
+      if (target.max === "1") setPlayerVolume(volume + step / 100);
+      else seek(video.current.currentTime + step);
+    } else if (step || key === "ArrowUp" || key === "ArrowDown") {
+      if (!moveFocus(key) && key === "ArrowUp") shell.current.focus();
+    } else return false;
+    event.preventDefault();
+    return true;
+  };
+  const mediaKeys = {
+    MediaPlayPause: togglePlay,
+    MediaPlay: () => video.current.play().catch(() => {}),
+    MediaPause: () => video.current.pause(),
+    MediaStop: () => video.current.pause(),
+    MediaRewind: () => seek(video.current.currentTime - 30),
+    MediaFastForward: () => seek(video.current.currentTime + 30),
+    MediaTrackNext: () => nextEpisode && selectEpisode(nextEpisode.id),
+  };
   const keyboard = (event) => {
+    if (mediaKeys[event.key]) {
+      event.preventDefault();
+      mediaKeys[event.key]();
+      return;
+    }
+    if (IS_TV && remote(event)) return;
     if (event.key === "Escape") {
       setMenu(null);
       return;
@@ -481,6 +545,10 @@ export default function MediaPlayer({
     ? [...captions, { id: "uploaded", name: `Local: ${uploadedTrack.name}` }]
     : captions;
   const controlsShown = buffering || !playing || Boolean(menu) || controlsVisible;
+  useEffect(() => {
+    // Hidden buttons must not keep the focus, or OK would press one unseen.
+    if (IS_TV && !controlsShown) shell.current?.focus();
+  }, [controlsShown]);
   const serverPicker = servers.length > 1 && (
     <label>
       Server and quality
@@ -524,7 +592,7 @@ export default function MediaPlayer({
       onKeyDown={(event) => { revealControls(); keyboard(event); }}
       onPointerMove={revealControls}
       onPointerDown={revealControls}
-      onFocusCapture={revealControls}
+      onFocusCapture={(event) => { if (!IS_TV || event.target !== shell.current) revealControls(); }}
       aria-label={`${title} video player`}
     >
       <div className="video-stage">
@@ -537,7 +605,7 @@ export default function MediaPlayer({
           poster={
             TMDB_IMAGE.backdrop(backdrop_path || poster_path) || undefined
           }
-          onClick={togglePlay}
+          onClick={IS_TV && autoplayMuted ? turnSoundOn : togglePlay}
           onLoadedMetadata={loaded}
           onDurationChange={() => {
             const value = video.current?.duration;
@@ -555,7 +623,9 @@ export default function MediaPlayer({
             setNotice("");
           }}
           onWaiting={() => setBuffering(true)}
-          onStalled={() => setBuffering(true)}
+          // "stalled" only means no data arrived just now. Old TV engines send it
+          // every few seconds while the video plays on from its buffer.
+          onStalled={() => setBuffering(video.current.readyState < 3)}
           onCanPlay={() => {
             setBuffering(false);
             if (autoplayAttempted.current) return;
@@ -578,6 +648,7 @@ export default function MediaPlayer({
           }}
           onTimeUpdate={() => {
             setTime(video.current.currentTime);
+            if (video.current.readyState > 2) setBuffering(false);
             persist();
           }}
           onProgress={() => {
@@ -637,7 +708,7 @@ export default function MediaPlayer({
           </button>
         )}
       </div>
-      {autoplayMuted && <button className="autoplay-sound" onClick={() => { video.current.muted = false; setMuted(false); setAutoplayMuted(false); }}><Volume2 size={17} /> Playing muted · Turn sound on</button>}
+      {autoplayMuted && <button className="autoplay-sound" onClick={turnSoundOn}><Volume2 size={17} /> Playing muted · {IS_TV ? "Press OK for sound" : "Turn sound on"}</button>}
       <div className="player-controls" inert={!controlsShown}>
         <div className="player-timeline">
           <span>{formatTime(time)}</span>

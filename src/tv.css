@@ -1,0 +1,30 @@
+/* Shown only on TVs (see tvRemote.js), where the remote moves a focus highlight. */
+.tv {
+  scroll-behavior: auto;
+}
+.tv :focus {
+  outline: 4px solid #ffd175 !important;
+  outline-offset: 3px !important;
+}
+.tv .enhanced-player:focus {
+  outline: none !important;
+}
+.tv .row-poster-container:focus .poster-overlay {
+  opacity: 1;
+}
+.tv .slider-arrow {
+  display: none;
+}
+.tv .main-links a:focus,
+.tv .genre-chip:focus,
+.tv .browse-genre-chip:focus,
+.tv .control-button:focus {
+  outline-offset: -2px !important;
+}
+.tv .player-controls input[type="range"]:focus {
+  outline-offset: 6px !important;
+}
+/* The player covers the page, so the TV need not keep drawing what is behind it. */
+.tv .detail-page > dialog[open] ~ * {
+  visibility: hidden;
+}

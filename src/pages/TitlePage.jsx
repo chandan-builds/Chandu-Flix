@@ -8,6 +8,7 @@ import {
   TMDB_IMAGE,
 } from "../tmdb";
 import NativePlayer from "../components/NativePlayer";
+import { IS_TV } from "../device";
 import "./TitlePage.css";
 
 export default function TitlePage({ mediaType }) {
@@ -25,6 +26,15 @@ export default function TitlePage({ mediaType }) {
     dialog.showModal();
     return () => dialog.close();
   }, [playing]);
+  useEffect(() => {
+    if (!IS_TV || !playing) return;
+    // Back on the remote closes the player instead of leaving the title.
+    window.history.pushState(window.history.state, "");
+    const close = () => setPlaying(false);
+    window.addEventListener("popstate", close);
+    return () => window.removeEventListener("popstate", close);
+  }, [playing]);
+  const closePlayer = () => (IS_TV ? window.history.back() : setPlaying(false));
   const [episodes, setEpisodes] = useState([]);
   const [episodesError, setEpisodesError] = useState(false);
   useEffect(() => {
@@ -108,7 +118,7 @@ export default function TitlePage({ mediaType }) {
         >
           <header className="watch-dialog-header">
             <h2>{title}{mediaType === "tv" ? ` · S${season} E${episode}` : ""}</h2>
-            <button className="control-button" aria-label="Close player" onClick={() => setPlaying(false)}>
+            <button className="control-button" aria-label="Close player" onClick={closePlayer}>
               <X size={24} />
             </button>
           </header>
@@ -171,7 +181,7 @@ export default function TitlePage({ mediaType }) {
               {details.genres?.map((item) => item.name).join(" / ")}
             </p>
             <p className="detail-overview">{details.overview}</p>
-            <button className="primary-button" onClick={() => setPlaying(true)}>
+            <button className="primary-button" autoFocus={IS_TV} onClick={() => setPlaying(true)}>
               <Play size={18} fill="currentColor" />{" "}
               {mediaType === "tv"
                 ? `Watch S${season} E${episode}`

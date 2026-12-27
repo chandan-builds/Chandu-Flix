@@ -32,6 +32,12 @@ npm run dev
 
 3. Open your browser and navigate to `http://localhost:5173`.
 
+## Android TV support
+
+The build supports the Chromium 66 engine in Android 9 TVs. `vite.config.js` lowers the syntax, `src/polyfills.js` adds missing built-ins and `old-tv-css.js` generates CSS fallbacks that newer browsers ignore.
+
+On TVs (Android without a touchscreen) the arrow keys move a focus highlight, OK selects and Back closes the player. During playback left/right seek ten seconds, OK pauses and up/down open the controls. Devices reporting 1 GB of memory or less load smaller images and keep only a short stretch of HLS video in memory.
+
 ## Catalog and additional playback sources
 
 Movies, Series, and Search load TMDB metadata and page through results on demand. A catalog entry can be visible even when none of the configured sources has that title or episode.
