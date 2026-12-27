@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { librarySources, selectMedia, withAlias } from "./mediaLibrary.js";
+import { librarySources, selectMedia, withAlias, isEmber } from "./mediaLibrary.js";
 
 test("movie and episode IDs select exact resources, never a title search fallback", () => {
   const library = {
@@ -79,4 +79,11 @@ test("server labels hide provider names and keep resolution badges", () => {
   assert.equal(withAlias(direct, 1).name, "Pulse");
   assert.equal(withAlias({ ...direct, quality: "Provider" }, 0).quality, "");
   assert.equal(withAlias({ type: "embed", url: "https://cinesrc.st/embed/movie/1" }, 2).name, "Nova");
+});
+
+test("only the designated Ember origin and server flag allow popup consent", () => {
+  const item = { type: "embed", url: "https://embed.thugtv.cc/tv/101352/5/1" };
+  assert.equal(isEmber(item), false);
+  assert.equal(isEmber({ ...item, requiresPopupConsent: true }), true);
+  assert.equal(isEmber({ ...item, requiresPopupConsent: true, url: "https://embed.thugtv.cc.example/" }), false);
 });

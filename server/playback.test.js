@@ -8,8 +8,12 @@ test("native provider outages leave a sandbox player for the exact movie or epis
     ["type=movie&id=123", "/embed/movie/123", null],
     ["type=tv&id=456&season=2&episode=13", "/embed/tv/456", "13"],
   ]) {
-    const [source] = await resolveSources(new URLSearchParams(query), null);
+    const [source, ember] = await resolveSources(new URLSearchParams(query), null);
     assert.equal(source.type, "embed");
+    assert.equal(source.requiresPopupConsent, undefined);
+    assert.equal(ember.requiresPopupConsent, true);
+    assert.equal(new URL(ember.url).origin, "https://embed.thugtv.cc");
+    assert.equal(new URL(ember.url).pathname, episode ? "/tv/456/2/13" : "/movie/123");
     const url = new URL(source.url);
     assert.equal(url.origin, "https://cinesrc.st");
     assert.equal(url.pathname, path);
@@ -56,5 +60,5 @@ test("an empty primary listing still tries the native backup before Nova", async
     ] });
   });
   const sources = await resolveSources(new URLSearchParams("type=tv&id=101352&season=5&episode=1"), null);
-  assert.deepEqual(sources.map(item => item.type), ["hls", "embed"]);
+  assert.deepEqual(sources.map(item => item.type), ["hls", "embed", "embed"]);
 });

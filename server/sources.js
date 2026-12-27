@@ -36,6 +36,12 @@ export async function resolveSources(query, provider = process.env.STREAM_PROVID
     }
     player.searchParams.set("color", "#e50914");
     fallback.push({ type: "embed", name: "Nova", url: player.href });
+    fallback.push({
+      type: "embed",
+      name: "Ember",
+      url: `https://embed.thugtv.cc/${path}?color=e50914&theme=theater`,
+      requiresPopupConsent: true,
+    });
   }
 
   const sources = provider

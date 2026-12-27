@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { findMedia, librarySources, withAlias } from "../mediaLibrary";
+import { findMedia, librarySources, withAlias, isEmber } from "../mediaLibrary";
 import { Play, RefreshCw, Server } from "lucide-react";
 import MediaPlayer from "./MediaPlayer";
 
@@ -84,19 +84,26 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
       </>}
     </div>
   );
+  const ember = isEmber(media);
+  const onlyEmbeds = result.sources.every(item => item.type === "embed");
   const switchServer = (index) => {
+    if (index === selected && ember) return;
     setSelected(index);
-    setOpenedEmbed(result.sources[index].url);
+    const target = result.sources[index];
+    setOpenedEmbed(isEmber(target) ? null : target.url);
   };
 
   return <>
     {media.type === "embed" ? (
       <section className="embed-player" aria-label="Embedded video player">
-        {new URL(media.url).origin === "https://cinesrc.st" && openedEmbed !== media.url ? (
+        {(ember || new URL(media.url).origin === "https://cinesrc.st") && openedEmbed !== media.url ? (
           <div className="embed-choice">
             <span className="eyebrow">{media.name} Cinema</span>
             <h2>{title}</h2>
-            <p>{result.sources.every(item => item.type === "embed") && "Built-in playback is unavailable for this title. "}This stream may contain ads. ChanduFlix blocks popups.</p>
+            <p>{ember
+              ? "This server may show ads and open new tabs. Popup protection is off for this player only."
+              : <>{onlyEmbeds && "Built-in playback is unavailable for this title. "}This stream may contain ads. ChanduFlix blocks popups.</>}
+            </p>
             <button className="primary-button" onClick={() => setOpenedEmbed(media.url)}>
               <Play size={18} fill="currentColor" /> Play on {media.name}
             </button>
@@ -107,8 +114,8 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
           title={`${title} on ${media.name}`}
           allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
           allowFullScreen
-          referrerPolicy="no-referrer"
-          sandbox="allow-scripts allow-same-origin allow-presentation"
+          referrerPolicy={ember ? "origin" : "no-referrer"}
+          sandbox={ember ? undefined : "allow-scripts allow-same-origin allow-presentation"}
         />}
       </section>
     ) : (
@@ -136,7 +143,7 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
           {source.quality && <small>{source.quality}</small>}
         </button>
       ))}
-      {result.sources.length === 1 && !result.pending && (
+      {(onlyEmbeds || result.sources.length === 1) && !result.pending && (
         <button disabled={checking} onClick={checkMore}>
           <RefreshCw size={14} /> <span aria-live="polite">{checking ? "Checking…" : result.notice || "Check for more"}</span>
         </button>

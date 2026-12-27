@@ -55,8 +55,14 @@ export async function findMedia(selection, signal) {
 
 const aliases = ["Atlas", "Pulse", "Orbit", "Vega", "Luna", "Echo", "Sol", "Zenith"];
 
+// Only the built-in, opt-in embed may load without a sandbox.
+export function isEmber(source) {
+  return source.type === "embed" && source.requiresPopupConsent === true &&
+    new URL(source.url).origin === "https://embed.thugtv.cc";
+}
+
 export function withAlias(source, index) {
-  const name = source.type === "embed" && new URL(source.url).origin === "https://cinesrc.st"
+  const name = isEmber(source) ? "Ember" : source.type === "embed" && new URL(source.url).origin === "https://cinesrc.st"
     ? "Nova"
     : aliases[index] || `Relay ${index + 1}`;
   const quality = /^(\d{3,4}p|[248]K|HD|UHD|FHD|\d{3,4}×\d{3,4})(?: · (?:\d{3,4}p|\d{3,4}×\d{3,4}))?$/i.exec(source.quality)?.[1] || "";
