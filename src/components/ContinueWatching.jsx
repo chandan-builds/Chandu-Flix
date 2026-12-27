@@ -24,16 +24,12 @@ const ContinueWatching = () => {
   };
 
   const handleClick = (item) => {
-    if (String(item.id).startsWith("bo-")) {
-      navigate(`/library/${item.id}?episode=${item.episode || 1}`);
-      return;
-    }
     if (item.mediaType === "tv") {
       navigate(
-        `/tv/${item.id}?season=${item.season || 1}&episode=${item.episode || 1}`,
+        `/tv/${item.id}?season=${item.season || 1}&episode=${item.episode || 1}`, {state:{play:true}},
       );
     } else {
-      navigate(`/movie/${item.id}`);
+      navigate(`/movie/${item.id}`, {state:{play:true}});
     }
   };
 
@@ -41,9 +37,9 @@ const ContinueWatching = () => {
     <div className="continue-watching-row">
       <h2>Continue Watching</h2>
       <div className="cw-wrapper">
-        <div className="slider-arrow left" onClick={() => handleScroll("left")}>
-          <ChevronLeft size={28} />
-        </div>
+        <button className="slider-arrow left" aria-label="Previous titles" onClick={() => handleScroll("left")}>
+          <ChevronLeft size={20} />
+        </button>
 
         <div className="cw-posters" ref={rowRef}>
           {items.map((item, index) => {
@@ -88,12 +84,12 @@ const ContinueWatching = () => {
           })}
         </div>
 
-        <div
-          className="slider-arrow right"
+        <button
+          className="slider-arrow right" aria-label="Next titles"
           onClick={() => handleScroll("right")}
         >
-          <ChevronRight size={28} />
-        </div>
+          <ChevronRight size={20} />
+        </button>
       </div>
     </div>
   );

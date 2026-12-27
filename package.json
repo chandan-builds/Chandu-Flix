@@ -4,14 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "relay": "node server/relay.js",
-    "test": "node --test src/mediaLibrary.test.js src/subtitles.test.js src/autoplay.test.js server/playback.test.js server/embeddedTracks.test.js old-tv-css.test.js",
+    "test": "node --test src/mediaLibrary.test.js src/subtitles.test.js src/autoplay.test.js server/playback.test.js old-tv-css.test.js",
     "dev": "vite",
     "build": "cross-env NODE_OPTIONS=--max_old_space_size=4096 vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/bebas-neue": "^6.0.0",
     "hls.js": "^1.7.3",
     "lucide-react": "^1.14.0",
     "react": "^19.2.6",

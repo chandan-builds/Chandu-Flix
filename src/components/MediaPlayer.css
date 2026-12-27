@@ -14,7 +14,7 @@
 .native-player:not(:fullscreen) .video-stage video { max-height: none; aspect-ratio: auto; }
 .enhanced-player:not(:fullscreen) .player-controls {
   position: relative;
-  background: #10141c;
+  background: #101010;
 }
 .enhanced-player:not(:fullscreen) .player-menu {
   position: relative;
@@ -67,7 +67,7 @@
   bottom: 0;
   z-index: 10;
   padding: 14px 20px 12px;
-  background: linear-gradient(transparent, #0b0e16db 32%, #0b0e16f5);
+  background: linear-gradient(transparent, #090909db 32%, #090909f5);
   transition: opacity 180ms ease, transform 180ms ease;
 }
 .enhanced-player.controls-hidden .player-controls {
@@ -97,7 +97,7 @@
   width: 34px;
   height: 34px;
   border: 3px solid #ffffff55;
-  border-top-color: #f27c65;
+  border-top-color: #e50914;
   border-radius: 50%;
   animation: player-spin 800ms linear infinite;
 }
@@ -132,7 +132,7 @@
   position: relative;
   width: 100%;
   margin: 0;
-  accent-color: #f27c65;
+  accent-color: #e50914;
   cursor: pointer;
   height: 20px;
   background: transparent;
@@ -183,15 +183,15 @@
   pointer-events: none;
 }
 .primary-control {
-  background: #e85b49;
+  background: #e50914;
   color: white;
 }
 .primary-control:hover {
-  background: #f2735f;
+  background: #ed1724;
 }
 .player-volume input {
   width: 85px;
-  accent-color: #f27c65;
+  accent-color: #e50914;
   cursor: pointer;
 }
 .speed-control span {
@@ -202,7 +202,7 @@
   position: absolute;
   right: 16px;
   bottom: calc(100% + 8px);
-  background: #171c25f5;
+  background: #181818f5;
   backdrop-filter: blur(20px);
   border: 1px solid #485261;
   border-radius: 12px;
@@ -219,7 +219,7 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #171c25;
+  background: #181818;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -233,7 +233,7 @@
 }
 .menu-close {
   background: transparent;
-  color: #efb49e;
+  color: #fff;
   border: 0;
   font: inherit;
   font-size: 0.8rem;
@@ -252,7 +252,7 @@
   min-width: 140px;
   max-width: 190px;
   color-scheme: dark;
-  background: #252d3b;
+  background: #292929;
   color: #fff;
   border: 1px solid #455066;
   padding: 10px;
@@ -284,7 +284,7 @@
   justify-content: space-between;
   gap: 20px;
   padding: 12px;
-  background: #202734;
+  background: #242424;
   border: 1px solid transparent;
   border-radius: 7px;
   color: #e5e9f1;
@@ -295,8 +295,8 @@
   text-align: left;
 }
 .player-episode-list button.selected {
-  border-color: #e85b49;
-  background: #e85b4920;
+  border-color: #e50914;
+  background: #e5091420;
 }
 .player-episode-list button span:last-child {
   color: #939eaf;
@@ -304,7 +304,7 @@
 }
 .player-notice {
   font-size: 0.8rem;
-  color: #f1c4b3;
+  color: #eee;
   padding-top: 10px;
 }
 .enhanced-player .player-caption {

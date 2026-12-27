@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { selectMedia } from "./mediaLibrary.js";
+import { librarySources, selectMedia, withAlias } from "./mediaLibrary.js";
 
 test("movie and episode IDs select exact resources, never a title search fallback", () => {
   const library = {
@@ -54,4 +54,29 @@ test("malformed subtitles do not break playback and invalid tracks are dropped",
     selectMedia({ "movie:1": source }, selection).subtitles.length,
     1,
   );
+});
+
+test("quality variants preserve the default, ignore duplicates and reject insecure URLs", () => {
+  const url = "https://media.example/1080.mp4";
+  const high = "https://media.example/2160.mp4";
+  const sources = librarySources({
+    type: "mp4", name: "Archive", quality: "1080p", url,
+    qualityVariants: [
+      { url, label: "Duplicate" },
+      { url: high, label: "4K" },
+      { url: "http://media.example/bad.mp4", label: "Invalid" },
+      null,
+    ],
+  });
+  assert.deepEqual(sources.map(item => [item.name, item.quality, item.url]), [
+    ["Archive", "1080p", url], ["Archive", "4K", high],
+  ]);
+});
+
+test("server labels hide provider names and keep resolution badges", () => {
+  const direct = { type: "mp4", name: "Provider", quality: "4K · 2160p" };
+  assert.equal(withAlias(direct, 1).quality, "4K");
+  assert.equal(withAlias(direct, 1).name, "Pulse");
+  assert.equal(withAlias({ ...direct, quality: "Provider" }, 0).quality, "");
+  assert.equal(withAlias({ type: "embed", url: "https://cinesrc.st/embed/movie/1" }, 2).name, "Nova");
 });

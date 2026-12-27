@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import "./GenreChips.css";
 const categories = [
-  ["All stories", "/movies"],
+  ["All movies", "/movies"],
   ["Action", "/movies?genre=28"],
   ["Comedy", "/movies?genre=35"],
   ["Thriller", "/movies?genre=53"],

@@ -1,7 +1,5 @@
 import { normalizeMedia } from "../src/mediaLibrary.js";
 import { loadThugTvSources } from "./thugtvSources.js";
-import { configuredSDK } from "./playback.js";
-import { resolveBoxOfficeSource } from "./boxofficeSources.js";
 
 const validId = (value) => /^[1-9]\d{0,9}$/.test(value || "");
 const safeUrl = (value) => {
@@ -27,20 +25,22 @@ export async function resolveSources(query, provider = process.env.STREAM_PROVID
   const path = type === "tv" ? `tv/${id}/${season}/${episode}` : `movie/${id}`;
   const imdb = query.get("imdb");
   const imdbId = /^tt\d+$/.test(imdb || "") ? imdb : null;
+  // Only build embeds from validated TMDB identifiers. Configured providers
+  // retain exclusive control of their sources and origin allowlist.
+  const fallback = [];
   if (!provider) {
-    const boxOffice = await resolveBoxOfficeSource({
-      type,
-      season,
-      episode,
-      title: query.get("title")?.trim(),
-      year: query.get("year"),
-    }, configuredSDK()).catch(() => null);
-    if (boxOffice) return [boxOffice];
+    const player = new URL(`https://cinesrc.st/embed/${type}/${id}`);
+    if (type === "tv") {
+      player.searchParams.set("s", season);
+      player.searchParams.set("e", episode);
+    }
+    player.searchParams.set("color", "#e50914");
+    fallback.push({ type: "embed", name: "Nova", url: player.href });
   }
 
   const sources = provider
     ? await loadConfiguredSources(provider, path, imdbId)
-    : await loadThugTvSources(path, imdbId);
+    : await loadThugTvSources(path, imdbId).catch(() => []);
 
   const embedOrigins = new Set((process.env.STREAM_EMBED_ORIGINS || "")
     .split(",")
@@ -77,7 +77,7 @@ export async function resolveSources(query, provider = process.env.STREAM_PROVID
           : [];
       }),
     ];
-  }).filter((source, index, list) => list.findIndex((other) => other.url === source.url) === index);
+  }).concat(fallback).filter((source, index, list) => list.findIndex((other) => other.url === source.url) === index);
 }
 
 async function loadConfiguredSources(provider, path, imdb) {

@@ -1,0 +1,105 @@
+:root {
+  --bg-primary:#101010;
+  --bg-secondary:#181818;
+  --bg-elevated:#272727;
+  --text-primary:#fafafa;
+  --text-secondary:#ccc;
+  --text-muted:#aaa;
+  --accent-color:#ee1425;
+  --accent-hover:#ff3443;
+  --font-family:"Inter Variable",Arial,sans-serif;
+  --font-heading:var(--font-family);
+  --page-padding:4.5%;
+  --section-gap:32px;
+  --gradient-red:linear-gradient(125deg,#ff3045,#cf0614);
+  color-scheme:dark;
+}
+html {scroll-behavior:auto;scroll-padding-top:82px;scroll-padding-bottom:75px}
+body {background:#101010;font-family:var(--font-family);color:#fafafa}
+button,input,select {font:inherit}
+button,a,select,summary {touch-action:manipulation}
+button,a {transition:background-color .2s,color .2s,opacity .2s,transform .2s}
+button:active:not(:disabled),.feature-actions a:active {transform:scale(.97)}
+:where(button,a,input,select,[tabindex],summary):focus-visible {outline:2px solid white!important;outline-offset:3px!important}
+button:disabled {cursor:not-allowed;opacity:.55}
+#content {min-height:80vh}
+#content>main {animation:reveal .24s ease-out}
+body:has(dialog[open]) {overflow:hidden}
+.eyebrow {font-size:.74rem;color:#c7c7c7;font-weight:650;letter-spacing:.12em}
+.primary-button,.info-button,.row-retry-btn,.browse-load-more-btn {
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;background:white;
+  color:#101010;cursor:pointer;min-height:46px;padding:0 26px;font-weight:670;font-size:1.02rem;
+  text-decoration:none;border:0;border-radius:5px;line-height:1.15;vertical-align:middle;
+}
+.primary-button:hover,.browse-load-more-btn:hover {background:#d5d5d5}
+.info-button,.row-retry-btn {background:#626262bd;color:white;backdrop-filter:blur(10px)}
+.info-button:hover,.row-retry-btn:hover{background:#505050}
+.browse-header .info-button,.row-retry-btn {font-size:.88rem;min-height:40px;padding:0 16px}
+.feature-actions .save-button{vertical-align:middle;width:46px;height:46px}
+.save-button[aria-pressed=true]{background:#fff;color:#111}
+.save-button[aria-pressed=true]:hover{color:white}
+.loading-spinner {border:3px solid #ffffff25;border-top-color:var(--accent-color);height:42px;width:42px}
+.site-footer {background:#101010;border-top:1px solid #ffffff15;padding:40px var(--page-padding);margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:24px;justify-content:space-between}
+.site-footer .brand {font-size:1.9rem}
+.footer-navigation {display:flex;gap:24px;flex-wrap:wrap}
+.site-footer p,.footer-navigation a,.footer-fine {color:#aaa;font-size:.82rem}
+.footer-navigation a:hover {color:white;text-decoration:underline}
+.footer-fine {font-size:.73rem}
+.autoplay-sound {position:absolute;top:46px;left:18px;z-index:12;display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 15px;border:1px solid #ffffff45;border-radius:5px;background:#141414ed;color:white;cursor:pointer}
+@media(max-width:700px){
+ :root{--page-padding:5%;--section-gap:22px}
+ .primary-button,.info-button {min-height:42px;font-size:.92rem;padding:0 16px;gap:7px}
+ .feature-actions .save-button{width:42px;height:42px}
+ .feature-actions svg{width:19px}
+ .footer-fine span:last-child{text-align:left}
+ .site-footer{padding-block:25px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+.feature-art {background-repeat:no-repeat}
+.watch-dialog .enhanced-player .player-controls {background:linear-gradient(transparent,#000e 38%);padding:28px 3% 20px}
+.watch-dialog .enhanced-player:not(:fullscreen) .player-controls {position:absolute;bottom:0;left:0;right:0}
+.watch-dialog .enhanced-player .video-stage video {max-height:none}
+.watch-dialog-header {background:#0c0c0c;padding:10px 3%;border-bottom:1px solid #ffffff10}
+.watch-dialog-header h2 {font-size:1.02rem;letter-spacing:-.02em}
+.watch-dialog-header button,.video-center-play {border-radius:50%;background:#ffffff14}
+.watch-dialog .player-caption {display:none}
+.control-button {color:white;border-radius:6px}
+.control-button.primary-control {background:white;color:black;border-radius:50%}
+.control-button.primary-control:hover {background:#ddd}
+.control-button:hover {transform:scale(1.05)}
+.control-button[aria-expanded=true] {background:#fff2;border-color:#ffffff45}
+.server-name {font-size:.8rem;font-weight:600}
+.player-menu {border-color:#ffffff25;box-shadow:0 12px 44px #0009}
+.player-menu select {background:#303030;color:#fff;border-color:#ffffff30}
+.player-controls .player-timeline {font-size:.83rem}
+.enhanced-player {background:#080808;border-color:#ffffff20;border-radius:7px}
+.embed-choice {max-width:510px}
+.embed-choice h2 {font-size:clamp(1.6rem,4vw,2.5rem);letter-spacing:-.04em;line-height:1.1;margin:16px 0}
+.embed-choice .eyebrow {text-transform:uppercase;letter-spacing:.2em}
+.embed-choice p {margin:16px auto 26px;max-width:350px}
+.embed-choice .primary-button {background:var(--accent-color);color:white}
+.embed-choice .primary-button:hover {background:#c60d1a}
+@media(max-width:900px){.server-name{display:none}}
+@media(max-width:640px){
+ .watch-dialog .enhanced-player .player-controls {padding:18px 3% 8px}
+ .watch-dialog-header h2 {font-size:.93rem}
+ .watch-dialog .player-tools {justify-content:space-evenly}
+ .watch-dialog .enhanced-player:not(:fullscreen) .player-menu {max-height:calc(100dvh - 245px)}
+}
+@media(max-height:500px){
+ .watch-dialog-header {padding-block:0}
+ .watch-dialog .enhanced-player .player-controls {padding-block:8px}
+ .watch-dialog .enhanced-player:not(:fullscreen) .player-menu {max-height:calc(100dvh - 160px)}
+}
+.season-label {min-width:0;max-width:100%}
+.season-label select {min-width:0;max-width:100%}
+@media(max-width:780px) {
+ .title-card .save-button {opacity:1!important}
+}
+.wide-label {white-space:pre}
+@media(max-width:780px){.wide-label{display:none}}
+.browse-load-more {flex-direction:column;align-items:center;gap:12px}
+.browse-page-info {font-size:.82rem;color:#aaa}
+@media(min-width:1900px){.site-nav{height:90px}.browse-page,.new-page,.search-page{padding-top:140px}}

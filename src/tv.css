@@ -3,7 +3,7 @@
   scroll-behavior: auto;
 }
 .tv :focus {
-  outline: 4px solid #ffd175 !important;
+  outline: 4px solid #fff !important;
   outline-offset: 3px !important;
 }
 .tv .enhanced-player:focus {

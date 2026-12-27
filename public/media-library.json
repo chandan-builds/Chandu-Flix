@@ -1,1 +1,272 @@
-{}
+{
+  "movie:1062079": {
+    "quality": "4K · 3840×1608",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "url": "https://archive.org/download/charge-blender-open-movie-1608p/Charge%20-%20Blender%20Open%20Movie%201608p.mp4"
+  },
+  "movie:45745": {
+    "url": "https://archive.org/download/Sintel/sintel-2048-stereo.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "2048×872"
+  },
+  "tv:6560:1:1": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2001%20The%20Case%20of%20the%20Cunningham%20Heritage.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:2": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2002%20The%20Case%20Of%20Lady%20Beryl.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:3": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2003%20The%20Case%20of%20the%20Pennsylvania%20Gun.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:4": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2004%20The%20Case%20Of%20The%20Texas%20Cowgirl.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:5": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2005%20The%20Case%20Of%20The%20Belligerent%20Ghost.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:6": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2006%20The%20Case%20Of%20The%20Shy%20Ballerina.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:7": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2007%20The%20Case%20Of%20The%20Winthrop%20Legend.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:8": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2008%20The%20Case%20Of%20The%20Blind%20Man%27s%20Bluff.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:9": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2009%20The%20Case%20Of%20Harry%20Crocker.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:10": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2010%20Mother%20Hubbard.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:11": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2011%20Red%20Headed%20League.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:12": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2012%20Shoeless%20Engineer.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:13": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2013%20Split%20Ticket.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:14": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2014%20French%20Interpreter.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:15": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2015%20Singing%20Violin.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:16": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2016%20The%20Case%20Of%20The%20Greystone%20Insription.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:17": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2017%20The%20Case%20Of%20The%20Laughing%20Mummy.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:18": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2018%20The%20Case%20Of%20The%20Thistle%20Killer.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:19": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2019%20The%20Case%20Of%20The%20Vanished%20Detective.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:20": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2020%20The%20Case%20Of%20The%20Careless%20Suffragette.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:21": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2021%20The%20Case%20Of%20The%20Reluctant%20Carpenter.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:22": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2022%20The%20Case%20Of%20The%20Deadly%20Prophecy.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:23": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2023%20The%20Case%20Of%20The%20Deadly%20Pudding.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:24": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2024%20The%20Case%20Of%20The%20Night%20Train%20Riddle.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:25": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2025%20The%20Case%20Of%20The%20Violent%20Suitor.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:26": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2026%20The%20Case%20Of%20The%20Baker%20Street%20Nursemaids.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:27": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2027%20The%20Case%20Of%20The%20Perfect%20Husband.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:28": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2028%20The%20Case%20Of%20The%20Jolly%20Hangman.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:29": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2029%20The%20Case%20Of%20The%20Impostor%20Mystery.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:30": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2030%20The%20Case%20Of%20The%20Eiffel%20Tower.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:31": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2031%20The%20Case%20Of%20The%20Exhumed%20Client.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:32": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2032%20The%20Case%20Of%20The%20Impromptu%20Performance.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:33": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2033%20The%20Case%20of%20the%20Baker%20Street%20Bachelors.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:34": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2034%20The%20Case%20of%20the%20Royal%20Murder.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:35": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2035%20The%20Case%20of%20the%20Haunted%20Gainsborough.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:36": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2036%20The%20Case%20of%20the%20Neurotic%20Detective.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:37": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2037%20The%20Case%20of%20the%20Unlucky%20Gambler.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:38": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2038%20The%20Case%20of%20the%20Diamond%20Tooth.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "tv:6560:1:39": {
+    "url": "https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2039%20The%20Case%20of%20the%20Tyrant%27s%20Daughter.mp4",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "quality": "360p"
+  },
+  "movie:10378": {
+    "qualityVariants": [
+      {
+        "label": "4K · 2160p",
+        "url": "https://archive.org/download/big-buck-bunny-4k-60fps/BigBuckBunny4k60fps.ia.mp4"
+      }
+    ],
+    "quality": "1080p",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "url": "https://archive.org/download/BigBuckBunnyFULLHD60FPS/Big%20Buck%20Bunny%20-%20FULL%20HD%2060FPS.mp4"
+  },
+  "movie:358332": {
+    "quality": "1920×804",
+    "type": "mp4",
+    "name": "Internet Archive",
+    "url": "https://archive.org/download/CosmosLaundromatFirstCycle/Cosmos%20Laundromat%20-%20First%20Cycle%20%281080p%29.mp4"
+  },
+  "movie:133701": {
+    "quality": "1920×800",
+    "type": "webm",
+    "name": "Internet Archive",
+    "url": "https://archive.org/download/Tears-of-Steel/tears_of_steel_1080p.webm"
+  }
+}

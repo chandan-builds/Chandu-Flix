@@ -1,78 +1,51 @@
-import { useState, useEffect } from "react";
-import { Link, useSearchParams, useNavigate } from "react-router-dom";
-import { Search } from "lucide-react";
-import { searchMulti, TMDB_IMAGE } from "../tmdb";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Search, X } from "lucide-react";
+import requests, { searchMulti } from "../tmdb";
+import TitleCard from "../components/TitleCard";
+import Row from "../components/Row";
 import "./SearchPage.css";
 
-const SearchPage = () => {
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const query = searchParams.get("q") || "";
-  const typeFilter = searchParams.get("type") || "all";
+export default function SearchPage() {
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") || "";
+  const type = params.get("type") || "all";
+  const [draft, setDraft] = useState(query);
+  useEffect(() => {
+    const value = draft.trim();
+    if (value === query) return;
+    const timer = setTimeout(() => {
+      setParams(value.length >= 2 ? { q: value, type } : {}, {replace:true});
+    }, 320);
+    return () => clearTimeout(timer);
+  }, [draft, query, type, setParams]);
 
-  const [draft, setDraft] = useState({ query, value: query });
-  const inputValue = draft.query === query ? draft.value : query;
-  const key = JSON.stringify([query, typeFilter]);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (inputValue.trim().length >= 2) {
-      navigate(`/search?q=${encodeURIComponent(inputValue.trim())}`);
-    }
-  };
-
-  return (
-    <div className="search-page">
-      {/* Search Header */}
-      <div className="search-page-header">
-        <form className="search-page-form" onSubmit={handleSubmit}>
-          <Search size={20} className="search-page-icon" />
-          <input
-            type="text"
-            placeholder="Search movies and TV shows..."
-            value={inputValue}
-            onChange={(e) => setDraft({ query, value: e.target.value })}
-            className="search-page-input"
-            autoFocus
-          />
-        </form>
-
-        {query && (
-          <div className="search-tabs">
-            <button
-              className={`search-tab ${typeFilter === "all" ? "active" : ""}`}
-              onClick={() => navigate(`/search?q=${encodeURIComponent(query)}`)}
-            >
-              All
-            </button>
-            <button
-              className={`search-tab ${typeFilter === "movie" ? "active" : ""}`}
-              onClick={() =>
-                navigate(`/search?q=${encodeURIComponent(query)}&type=movie`)
-              }
-            >
-              Movies
-            </button>
-            <button
-              className={`search-tab ${typeFilter === "tv" ? "active" : ""}`}
-              onClick={() =>
-                navigate(`/search?q=${encodeURIComponent(query)}&type=tv`)
-              }
-            >
-              TV Shows
-            </button>
-          </div>
-        )}
-      </div>
-
-      {query ? <Results key={key} query={query} type={typeFilter} /> : (
-        <div className="search-empty">
-          <h2>Search movies and series</h2>
-        </div>
-      )}
+  return <main className="search-page">
+    <div className="search-page-header">
+      <h1 className="browse-title">Search</h1>
+      <form className="search-page-form" role="search" onSubmit={event => {
+        event.preventDefault();
+        if (draft.trim().length >= 2) setParams({ q: draft.trim(), type }, { replace:true });
+      }}>
+        <Search size={23}/>
+        <input autoFocus autoComplete="off" aria-label="Search movies and series" placeholder="Movies and series" value={draft}
+          maxLength={120} onChange={event => setDraft(event.target.value)}/>
+        {draft && <button type="button" aria-label="Clear search" onClick={event => {
+          event.currentTarget.form.querySelector("input").focus();
+          setDraft("");
+          setParams({}, {replace:true});
+        }}><X size={19}/></button>}
+      </form>
+      {query && <div className="browse-genres">
+        {[["all","All"],["movie","Movies"],["tv","Series"]].map(([value,label]) =>
+          <button key={value} aria-pressed={type === value} className={"browse-genre-chip" + (type === value ? " active" : "")}
+            onClick={() => setParams({q:query,type:value},{replace:true})}>{label}</button>)}
+      </div>}
     </div>
-  );
-};
+    {query ? <Results key={type+query} query={query} type={type}/> :
+      <Row title={draft.trim().length === 1 ? "Type at least two characters" : "Popular right now"} fetchUrl={requests.fetchTrending} isLargeRow/>}
+  </main>;
+}
 
 function Results({ query, type }) {
   const [result, setResult] = useState({ items: [], page: 0, total: 1 });
@@ -115,49 +88,7 @@ function Results({ query, type }) {
         <div className="search-empty"><h2>No results for “{query}”</h2></div>
       )}
       {results.length > 0 && (
-        <div className="search-results-grid">
-          {results.map((item) => (
-            <Link
-              key={`${item.media_type}:${item.id}`}
-              className="search-result-card"
-              to={`/${item.media_type}/${item.id}`}
-            >
-              {item.poster_path || item.backdrop_path ? (
-                <img
-                  src={
-                    TMDB_IMAGE.poster(item.poster_path) ||
-                    TMDB_IMAGE.thumbnail(item.backdrop_path)
-                  }
-                  alt={item.title || item.name}
-                  className="search-card-poster"
-                  loading="lazy"
-                />
-              ) : (
-                <div className="search-card-placeholder" />
-              )}
-              <div className="search-card-info">
-                <span className="search-card-title">
-                  {item.title || item.name}
-                </span>
-                <div className="search-card-meta">
-                  <span className="search-card-type">
-                    {item.media_type === "tv" ? "TV Series" : "Movie"}
-                  </span>
-                  {item.vote_average > 0 && (
-                    <span className="search-card-rating">
-                      ★ {item.vote_average.toFixed(1)}
-                    </span>
-                  )}
-                </div>
-                {(item.release_date || item.first_air_date) && (
-                  <span className="search-card-year">
-                    {(item.release_date || item.first_air_date).split("-")[0]}
-                  </span>
-                )}
-              </div>
-            </Link>
-          ))}
-        </div>
+        <div className="browse-grid">{results.map(item => <TitleCard key={item.media_type + item.id} item={item}/>)}</div>
       )}
       {loading && <div className="search-loading" role="status" aria-label="Loading results"><div className="loading-spinner" /></div>}
       {!loading && !result.error && result.page < result.total && (
@@ -168,5 +99,3 @@ function Results({ query, type }) {
     </>
   );
 }
-
-export default SearchPage;

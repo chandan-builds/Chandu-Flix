@@ -74,6 +74,7 @@ export function getProgress(mediaType, id, season, episode) {
 export function getRecentlyWatched(limit = 20) {
   const all = getAll();
   return Object.values(all)
+    .filter(item => /^\d+$/.test(item?.id))
     .filter((item) => item.percentage < 95) // exclude fully watched
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .slice(0, limit);
@@ -83,6 +84,7 @@ export function getRecentlyWatched(limit = 20) {
 export function getContinueWatching(limit = 15) {
   const all = getAll();
   return Object.values(all)
+    .filter(item => /^\d+$/.test(item?.id))
     .filter((item) => item.percentage >= 2 && item.percentage < 95)
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .slice(0, limit);

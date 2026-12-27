@@ -1,78 +1,75 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Search, Star } from "lucide-react";
-import discovery, { TMDB_IMAGE } from "../tmdb";
+import { Link } from "react-router-dom";
+import { ChevronLeft, ChevronRight, Info, Play, Star } from "lucide-react";
+import { fetchTrendingAll, fetchLogo, MOVIE_GENRES, TV_GENRES, TMDB_IMAGE } from "../tmdb";
+import SaveButton from "./SaveButton";
 import "./Banner.css";
 
-export default function Banner() {
-  const [result, setResult] = useState({ loading: true, movies: [] });
-  const [index, setIndex] = useState(0);
-  const [retry, setRetry] = useState(0);
-  const navigate = useNavigate();
+function FeatureTitle({ item }) {
+  const [logo, setLogo] = useState("");
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    fetch(discovery.fetchTrending, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error("Discovery unavailable");
-        return response.json();
-      })
-      .then((data) => setResult({ movies: (data.results || []).filter((item) => item.poster_path && item.media_type !== "person").slice(0, 16) }))
-      .catch((error) => { if (error.name !== "AbortError") setResult({ movies: [], error: true }); });
+    fetchLogo(item.media_type, item.id, controller.signal).then(setLogo).catch(() => {});
     return () => controller.abort();
+  }, [item]);
+  const title = item.title || item.name;
+  return <h1>
+    {!loaded && title}
+    {logo && <img src={logo} alt={title} hidden={!loaded} onLoad={() => setLoaded(true)}
+      onError={() => { setLoaded(false); setLogo(""); }}/>}
+  </h1>;
+}
+
+export default function Banner() {
+  const [titles, setTitles] = useState(null);
+  const [index, setIndex] = useState(0);
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    fetchTrendingAll().then(({ results }) => {
+      if (active) setTitles(results.filter(item =>
+        item.backdrop_path && item.overview && ["tv", "movie"].includes(item.media_type)
+      ).slice(0, 5));
+    }).catch(() => { if (active) setTitles([]); });
+    return () => { active = false; };
   }, [retry]);
-  const movie = result.movies[index];
-  const search = (event) => {
-    event.preventDefault();
-    const q = String(new FormData(event.currentTarget).get("q") || "").trim();
-    if (q.length >= 2) navigate(`/search?${new URLSearchParams({ q })}`);
-  };
-  return (
-    <>
-      <header className="orbit-hero">
-        <div className="poster-orbit" aria-hidden="true">
-          {(result.movies.length ? result.movies : Array.from({ length: 12 }, (_, id) => ({ id }))).map((item, i) => (
-            <div className={`orbit-poster orbit-poster-${i}`} key={item.id}>
-              {item.poster_path && <img src={TMDB_IMAGE.thumbnail(item.poster_path)} alt="" width="150" height="225" loading={i < 6 ? "eager" : "lazy"} />}
-            </div>
-          ))}
-        </div>
-        <div className="orbit-copy">
-          <span className="eyebrow">A LITTLE ESCAPE. A GREAT STORY.</span>
-          <h1>Every story.<br />Your screen.<br /><em>Your escape.</em></h1>
-          <p>From a movie night to one more episode.<br /> Find something you’ll love, and settle in.</p>
-          <form className="hero-search" role="search" onSubmit={search}>
-            <Search size={21} aria-hidden="true" />
-            <input name="q" type="search" placeholder="What do you want to watch?" aria-label="Find a movie or series" required minLength={2} maxLength={120} />
-            <button type="submit" aria-label="Search the streaming library"><ArrowUpRight size={22} /></button>
-          </form>
-          <div className="hero-suggestions">
-            <Link to="/movies">Movie night <ArrowUpRight size={13} /></Link>
-            <Link to="/tv-shows">One more episode</Link>
-            <Link to="/movies?genre=35">Something funny</Link>
-          </div>
-        </div>
-        <span className="orbit-caption">CHANDUFLIX · YOUR OWN LITTLE CINEMA</span>
-      </header>
-      <section className="discovery-spotlight" aria-labelledby="discovery-heading">
-        <div className="discovery-heading"><div><span className="eyebrow">THE BIG PICTURE</span><h2 id="discovery-heading">In the spotlight.</h2><p>Trending around the world. Find your next watch in the library.</p></div><span className="source-label">Discovery by TMDB</span></div>
-        {movie ? <>
-          <div className="coverflow" aria-label="Trending titles">
-            {[-2, -1, 0, 1, 2].map((offset) => {
-              const item = result.movies[(index + offset + result.movies.length) % result.movies.length];
-              return <button key={offset} className={`coverflow-poster position-${offset + 2}`} aria-label={`Feature ${item.title || item.name}`} aria-pressed={offset === 0} onClick={() => setIndex((index + offset + result.movies.length) % result.movies.length)}>
-                <img src={TMDB_IMAGE.poster(item.poster_path)} alt={item.title || item.name} loading="lazy" width="300" height="450" />
-              </button>;
-            })}
-          </div>
-          <div className="spotlight-info">
-            <div className="spotlight-arrows"><button aria-label="Previous trending title" onClick={() => setIndex((index - 1 + result.movies.length) % result.movies.length)}><ChevronLeft /></button><span>{String(index + 1).padStart(2, "0")} / {result.movies.length}</span><button aria-label="Next trending title" onClick={() => setIndex((index + 1) % result.movies.length)}><ChevronRight /></button></div>
-            <h3>{movie.title || movie.name}</h3>
-            <p className="spotlight-meta">{(movie.release_date || movie.first_air_date || "").slice(0, 4)} <span>·</span> {movie.media_type === "tv" ? "Series" : "Movie"}{movie.vote_average > 0 && <> <span>·</span> <Star size={13} fill="currentColor" /> {movie.vote_average.toFixed(1)}</>}</p>
-            <p className="spotlight-overview">{movie.overview || "Explore this title in the streaming library."}</p>
-            <Link className="primary-button" to={`/${movie.media_type === "tv" ? "tv" : "movie"}/${movie.id}`}>View title <ArrowUpRight size={17} /></Link>
-          </div>
-        </> : <div className="discovery-status" role="status"><p>{result.loading ? "Bringing the posters into focus…" : "Discovery is unavailable. Your streaming library is still below."}</p>{result.error && <button className="primary-button" onClick={() => setRetry((value) => value + 1)}>Retry discovery</button>}{!result.loading && !result.error && <Link to="/library">Browse the library</Link>}</div>}
-      </section>
-    </>
-  );
+
+  const item = titles?.[index];
+  if (!item) return <header className="feature" role="status">
+    {titles ? <div>Featured titles unavailable. <button className="primary-button" onClick={() => {
+      setTitles(null);
+      setRetry(value => value + 1);
+    }}>Retry</button></div> : <div className="loading-spinner" aria-label="Loading featured titles"/>}
+  </header>;
+
+  const tv = item.media_type === "tv";
+  const genres = item.genre_ids.map(id => (tv ? TV_GENRES : MOVIE_GENRES).find(g => g.id === id)?.name)
+    .filter(Boolean).slice(0, 2);
+  const path = "/" + item.media_type + "/" + item.id;
+  const step = delta => setIndex(i => (i + delta + titles.length) % titles.length);
+  return <header className="feature" aria-label="Featured titles">
+    <img key={path} className="feature-art" src={TMDB_IMAGE.feature(item.backdrop_path)} style={{backgroundImage: "url(" + TMDB_IMAGE.thumbnail(item.backdrop_path) + ")"}} alt="" fetchPriority="high" />
+    <div className="feature-copy" aria-live="polite">
+      <div className="feature-tag"><b>CF</b> {tv ? "Series" : "Film"}</div>
+      <FeatureTitle key={path} item={item}/>
+      <div className="feature-meta">
+        {item.vote_average > 0 && <strong><Star size={15} fill="currentColor" />{item.vote_average.toFixed(1)}</strong>}
+        <span>{(item.release_date || item.first_air_date)?.slice(0,4)}</span>
+        {genres.map(name => <span key={name}>{name}</span>)}
+      </div>
+      <p>{item.overview}</p>
+      <div className="feature-actions">
+        <Link className="primary-button" to={path} state={{ play: true }}><Play size={22} fill="currentColor" />Play</Link>
+        <Link className="info-button" to={path}><Info size={22} />More Info</Link>
+        <SaveButton item={item} path={path}/>
+      </div>
+    </div>
+    <div className="feature-controls">
+      <button aria-label="Previous feature" onClick={() => step(-1)}><ChevronLeft /></button>
+      {titles.map((title, n) => <button className="dot" key={title.media_type + title.id}
+        aria-label={title.title || title.name} aria-pressed={n === index} onClick={() => setIndex(n)} />)}
+      <button aria-label="Next feature" onClick={() => step(1)}><ChevronRight /></button>
+    </div>
+  </header>;
 }

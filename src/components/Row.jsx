@@ -7,6 +7,15 @@ export default function Row({ title, subtitle, fetchUrl, isLargeRow = false }) {
   const [result, setResult] = useState({ loading: true, items: [] });
   const [retry, setRetry] = useState(0);
   const rowRef = useRef(null);
+  const [overflow, setOverflow] = useState(false);
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const measure = () => setOverflow(row.scrollWidth > row.clientWidth + 1);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [result]);
   const navigate = useNavigate();
   useEffect(() => {
     const controller = new AbortController();
@@ -30,10 +39,10 @@ export default function Row({ title, subtitle, fetchUrl, isLargeRow = false }) {
   const scroll = (direction) =>
     rowRef.current?.scrollBy({
       left: direction * rowRef.current.clientWidth,
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   return (
-    <section className="row">
+    <section className={isLargeRow ? "row" : "row landscape"}>
       <h2>{title}</h2>
       {subtitle && <p className="row-subtitle">{subtitle}</p>}
       {result.loading ? (
@@ -68,6 +77,7 @@ export default function Row({ title, subtitle, fetchUrl, isLargeRow = false }) {
         <div className="row-wrapper">
           <button
             className="slider-arrow left"
+            hidden={!overflow}
             aria-label={`Scroll ${title} left`}
             onClick={() => scroll(-1)}
           >
@@ -75,19 +85,12 @@ export default function Row({ title, subtitle, fetchUrl, isLargeRow = false }) {
           </button>
           <div className="row-posters" ref={rowRef}>
             {result.items.map((movie) => {
-              const image = isLargeRow
-                ? TMDB_IMAGE.poster(movie.poster_path)
-                : TMDB_IMAGE.thumbnail(
-                    movie.backdrop_path || movie.poster_path,
-                  );
+              const image = TMDB_IMAGE.poster(isLargeRow ? movie.poster_path : movie.backdrop_path || movie.poster_path);
               if (!image) return null;
               const name = movie.title || movie.name;
               const type =
                 movie.media_type || (movie.first_air_date ? "tv" : "movie");
-              const destination =
-                movie.provider === "boxoffice"
-                  ? `/library/${movie.id}?q=${encodeURIComponent(movie.title || movie.name)}`
-                  : `/${type}/${movie.id}`;
+              const destination = `/${type}/${movie.id}`;
               return (
                 <div
                   key={`${type}:${movie.id}`}
@@ -106,7 +109,7 @@ export default function Row({ title, subtitle, fetchUrl, isLargeRow = false }) {
                   <img
                     className={`row-poster ${isLargeRow ? "row-posterLarge" : ""}`}
                     src={image}
-                    alt={name}
+                    alt={name} title={name}
                     loading="lazy"
                   />
                   <div className="poster-overlay">
@@ -117,6 +120,7 @@ export default function Row({ title, subtitle, fetchUrl, isLargeRow = false }) {
                   <div className="card-caption">
                     <strong>{name}</strong>
                     <span>
+                      {movie.quality === "4K" && <b className="uhd-label">4K</b>}
                       {(movie.release_date || movie.first_air_date || "").slice(
                         0,
                         4,
@@ -130,6 +134,7 @@ export default function Row({ title, subtitle, fetchUrl, isLargeRow = false }) {
           </div>
           <button
             className="slider-arrow right"
+            hidden={!overflow}
             aria-label={`Scroll ${title} right`}
             onClick={() => scroll(1)}
           >

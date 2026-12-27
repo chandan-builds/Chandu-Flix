@@ -2,7 +2,7 @@
 
 ChanduFlix now uses a warm dark cinema theme, gold search, editorial serif typography, a decorative poster orbit, and an interactive featured-poster carousel. The layout is inspired by https://reelipse.com/; branding and copy remain ChanduFlix's.
 
-The homepage fetches trending metadata through the existing `/tmdb/trending/all/week` integration. TMDB discovery cards offer **Find in library**; catalog cards retain BoxOffice source identities and open the actual player automatically. Discovery metadata does not imply a playable source.
+The homepage uses TMDB discovery. Streaming availability varies by title.
 
 Opening a movie, series, season, or episode starts loading playback immediately. The player attempts sound first, then muted playback when the browser rejects audible autoplay. **Turn sound on** is shown for that fallback; a manual Play action remains available if autoplay is entirely blocked. Changing to a prepared language-track source preserves the current pause/play state and position.
 

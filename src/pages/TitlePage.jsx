@@ -1,5 +1,6 @@
+import SaveButton from "../components/SaveButton";
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Play, Star, Clock, X } from "lucide-react";
 import {
   fetchMovieDetails,
@@ -18,22 +19,23 @@ export default function TitlePage({ mediaType }) {
   const episode = Math.max(1, Number(params.get("episode")) || 1);
   const [details, setDetails] = useState(null);
   const [failed, setFailed] = useState(false);
-  const [playing, setPlaying] = useState(false);
+  const { state } = useLocation();
+  const [playing, setPlaying] = useState(state?.play === true);
   const watchDialog = useRef(null);
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !details) return;
     const dialog = watchDialog.current;
     dialog.showModal();
     return () => dialog.close();
-  }, [playing]);
+  }, [playing, details]);
   useEffect(() => {
-    if (!IS_TV || !playing) return;
+    if (!IS_TV || !playing || !details) return;
     // Back on the remote closes the player instead of leaving the title.
     window.history.pushState(window.history.state, "");
     const close = () => setPlaying(false);
     window.addEventListener("popstate", close);
     return () => window.removeEventListener("popstate", close);
-  }, [playing]);
+  }, [playing, details]);
   const closePlayer = () => (IS_TV ? window.history.back() : setPlaying(false));
   const [episodes, setEpisodes] = useState([]);
   const [episodesError, setEpisodesError] = useState(false);
@@ -97,17 +99,13 @@ export default function TitlePage({ mediaType }) {
   const current = episodes.find((item) => item.episode_number === episode);
   const seasons =
     details.seasons?.filter((item) => item.season_number > 0) || [];
-  const releaseYear = (mediaType === "tv"
-    ? seasons.find((item) => item.season_number === season)?.air_date
-    : details.release_date
-  )?.slice(0, 4);
   return (
     <main className="detail-page">
       <Link
         className="back-link"
         to={mediaType === "tv" ? "/tv-shows" : "/movies"}
       >
-        <ArrowLeft size={18} /> Back to explore
+        <ArrowLeft size={18} /> Back to {mediaType === "tv" ? "Series" : "Movies"}
       </Link>
       {playing && (
         <dialog
@@ -128,7 +126,6 @@ export default function TitlePage({ mediaType }) {
             season={season}
             episode={episode}
             imdbId={details.external_ids?.imdb_id || details.imdb_id}
-            releaseYear={releaseYear}
             title={title}
             poster_path={details.poster_path}
             backdrop_path={details.backdrop_path}
@@ -145,14 +142,14 @@ export default function TitlePage({ mediaType }) {
         <section
           className="detail-hero"
           style={{
-            backgroundImage: `linear-gradient(90deg, #0c0e12 0%, #0c0e12dd 35%, #0c0e1222 100%), url(${TMDB_IMAGE.backdrop(details.backdrop_path)})`,
+            backgroundImage: `linear-gradient(0deg,#101010,transparent 42%), linear-gradient(90deg,#101010 0%,#101010cc 33%,#1010100d 90%), url(${TMDB_IMAGE.feature(details.backdrop_path || details.poster_path)})`,
           }}
         >
           <div className="detail-copy">
             <span className="eyebrow">
               {mediaType === "tv"
-                ? "THE SERIES COLLECTION"
-                : "THE MOVIE COLLECTION"}
+                ? "SERIES"
+                : "MOVIE"}
             </span>
             <h1>{title}</h1>
             <div className="detail-meta">
@@ -174,26 +171,28 @@ export default function TitlePage({ mediaType }) {
                 </span>
               )}
               {details.number_of_seasons > 0 && (
-                <span>{details.number_of_seasons} seasons</span>
+                <span>{details.number_of_seasons} {details.number_of_seasons === 1 ? "season" : "seasons"}</span>
               )}
             </div>
             <p className="detail-genres">
               {details.genres?.map((item) => item.name).join(" / ")}
             </p>
             <p className="detail-overview">{details.overview}</p>
+            <div className="feature-actions">
             <button className="primary-button" autoFocus={IS_TV} onClick={() => setPlaying(true)}>
               <Play size={18} fill="currentColor" />{" "}
               {mediaType === "tv"
                 ? `Watch S${season} E${episode}`
-                : "Watch movie"}
+                : "Play"}
             </button>
+            <SaveButton item={details} path={"/" + mediaType + "/" + id}/>
+            </div>
           </div>
         </section>
       {mediaType === "tv" && (
         <section className="detail-section">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">ONE MORE EPISODE</span>
               <h2>Episodes</h2>
             </div>
             <label className="season-label">
@@ -261,8 +260,7 @@ export default function TitlePage({ mediaType }) {
       )}
       {details.credits?.cast?.length > 0 && (
         <section className="detail-section">
-          <span className="eyebrow">IN FRONT OF THE CAMERA</span>
-          <h2>The cast</h2>
+          <h2>Cast</h2>
           <div className="people-row">
             {details.credits.cast.slice(0, 10).map((person) => (
               <div className="person" key={person.id}>
@@ -284,8 +282,7 @@ export default function TitlePage({ mediaType }) {
       )}
       {details.similar?.results?.length > 0 && (
         <section className="detail-section">
-          <span className="eyebrow">KEEP EXPLORING</span>
-          <h2>More like this</h2>
+          <h2>More Like This</h2>
           <div className="recommendations">
             {details.similar.results.slice(0, 6).map((item) => (
               <Link key={item.id} to={`/${mediaType}/${item.id}`}>

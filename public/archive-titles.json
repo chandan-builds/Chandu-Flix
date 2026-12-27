@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "id": 10378,
+      "quality": "4K",
+      "media_type": "movie",
+      "title": "Big Buck Bunny",
+      "poster_path": "/i9jJzvoXET4D9pOkoEwncSdNNER.jpg",
+      "release_date": "2008-04-10"
+    },
+    {
+      "id": 1062079,
+      "quality": "4K",
+      "media_type": "movie",
+      "title": "Charge",
+      "poster_path": "/nei66j5yYOsXzX71BUSnzv9kFlZ.jpg",
+      "release_date": "2022-12-15"
+    },
+    {
+      "id": 358332,
+      "media_type": "movie",
+      "title": "Cosmos Laundromat",
+      "poster_path": "/5ZXi0oitpEgAdoJglFTc5SZF9nt.jpg",
+      "release_date": "2015-08-10"
+    },
+    {
+      "id": 133701,
+      "media_type": "movie",
+      "title": "Tears of Steel",
+      "poster_path": "/8qy3jRmaHR7f8VZh3iXCqCWfFsH.jpg",
+      "release_date": "2012-09-25"
+    },
+    {
+      "id": 45745,
+      "media_type": "movie",
+      "title": "Sintel",
+      "poster_path": "/l98Zns4oQe1BSvbF4hJ8oL6VSf0.jpg",
+      "release_date": "2010-09-30"
+    },
+    {
+      "id": 6560,
+      "media_type": "tv",
+      "title": "Sherlock Holmes",
+      "poster_path": "/eroaHmsBZXTsL64oo72Yi3eJaiz.jpg",
+      "release_date": "1954-10-18"
+    }
+  ]
+}

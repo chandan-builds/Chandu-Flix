@@ -105,6 +105,8 @@ export default function MediaPlayer({
   const [preparedSource, setPreparedSource] = useState(null),
     [trackPreparation, setTrackPreparation] = useState("");
   const [autoplayMuted, setAutoplayMuted] = useState(false);
+  const [levels, setLevels] = useState([]);
+  const [level, setLevel] = useState(-1);
   const effectiveSource = preparedSource || source;
 
   useEffect(() => {
@@ -185,6 +187,13 @@ export default function MediaPlayer({
           const hls = new Hls(HLS_OPTIONS);
           let retries = 0, lastRetry = 0;
           hlsRef.current = hls;
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            if (!active) return;
+            setLevels(hls.levels.map(({ width, height, bitrate }, index) => ({
+              index, width, height, bitrate,
+            })).filter(item => item.height > 0));
+            setLevel(-1);
+          });
           hls.loadSource(effectiveSource.url);
           hls.attachMedia(element);
           hls.on(Hls.Events.ERROR, (_, data) => {
@@ -599,7 +608,7 @@ export default function MediaPlayer({
         <video
           ref={video}
           playsInline
-          crossOrigin="anonymous"
+          crossOrigin={effectiveSource.subtitles?.length || effectiveSource.type === "hls" ? "anonymous" : undefined}
           preload="metadata"
           aria-label={title}
           poster={
@@ -698,7 +707,7 @@ export default function MediaPlayer({
             <span>{notice.startsWith("Reconnecting") ? notice : "Buffering video…"}</span>
           </div>
         )}
-        {!playing && (
+        {!playing && !buffering && (
           <button
             className="video-center-play"
             aria-label="Play video"
@@ -804,17 +813,17 @@ export default function MediaPlayer({
             {servers.length > 1 && (
               <button
                 className="control-button"
-                aria-label="Servers"
+                aria-label="Servers" title="Servers and quality"
                 aria-expanded={menu === "servers"}
                 onClick={() => setMenu(menu === "servers" ? null : "servers")}
               >
-                <Server size={21} />
+                <Server size={21} /><span className="server-name">{source.quality || "Servers"}</span>
               </button>
             )}
             {episodes.length > 1 && (
               <button
                 className={`control-button ${menu === "episodes" ? "selected" : ""}`}
-                aria-label="Choose episode"
+                aria-label="Choose episode" title="Episodes"
                 aria-expanded={menu === "episodes"}
                 onClick={() => setMenu(menu === "episodes" ? null : "episodes")}
               >
@@ -831,7 +840,7 @@ export default function MediaPlayer({
             </button>
             <button
               className={`control-button speed-control ${menu === "settings" ? "selected" : ""}`}
-              aria-label="Player settings"
+              aria-label="Player settings" title="Player settings"
               aria-expanded={menu === "settings"}
               onClick={() => setMenu(menu === "settings" ? null : "settings")}
             >
@@ -841,7 +850,7 @@ export default function MediaPlayer({
             {document.pictureInPictureEnabled && (
               <button
                 className="control-button pip-control"
-                aria-label="Picture in picture"
+                aria-label="Picture in picture" title="Picture in picture"
                 onClick={togglePip}
               >
                 <PictureInPicture2 size={21} />
@@ -942,6 +951,25 @@ export default function MediaPlayer({
                     ))}
                   </select>
                 </label>
+                {effectiveSource.type === "hls" && levels.length > 1 && (
+                  <label>
+                    Video quality
+                    <select aria-label="Video quality" value={level} onChange={event => {
+                      const next = Number(event.target.value);
+                      if (!hlsRef.current) return;
+                      hlsRef.current.currentLevel = next;
+                      setLevel(next);
+                    }}>
+                      <option value={-1}>Auto</option>
+                      {levels.map(({ index, width, height, bitrate }) => (
+                        <option key={index} value={index}>
+                          {width >= 3840 ? "4K · " : ""}{width} × {height}
+                          {bitrate > 0 ? " · " + (bitrate / 1e6).toFixed(1) + " Mbps" : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 {availableAudio.length > 1 ? <label>
                   Audio track
                   <select

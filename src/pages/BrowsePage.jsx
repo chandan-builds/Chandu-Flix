@@ -1,10 +1,10 @@
+import TitleCard from "../components/TitleCard";
 import { useEffect, useState } from "react";
-import { Link, useSearchParams, useLocation } from "react-router-dom";
-import { Star, SlidersHorizontal } from "lucide-react";
+import { useSearchParams, useLocation } from "react-router-dom";
+import { SlidersHorizontal } from "lucide-react";
 import {
   discoverMovies,
   discoverTV,
-  TMDB_IMAGE,
   MOVIE_GENRES,
   TV_GENRES,
 } from "../tmdb";
@@ -76,43 +76,7 @@ function Collection({ isTV, genre, region, sort }) {
         </div>
       )}
       <div className="browse-grid">
-        {result.items.map((item) => (
-          <Link
-            key={item.id}
-            className="browse-card"
-            to={`/${isTV ? "tv" : "movie"}/${item.id}`}
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <div className="browse-card-img-wrap">
-              {item.poster_path ? (
-                <img
-                  className="browse-card-img"
-                  src={TMDB_IMAGE.poster(item.poster_path)}
-                  alt={item.title || item.name}
-                  loading="lazy"
-                />
-              ) : (
-                <div className="poster-placeholder">
-                  {item.title || item.name}
-                </div>
-              )}
-              {item.vote_average > 0 && (
-                <div className="browse-card-rating">
-                  <Star size={11} fill="#eac883" stroke="#eac883" />
-                  {item.vote_average.toFixed(1)}
-                </div>
-              )}
-            </div>
-            <div className="browse-card-info">
-              <strong className="browse-card-title">
-                {item.title || item.name}
-              </strong>
-              <span className="browse-card-year">
-                {(item.release_date || item.first_air_date || "").slice(0, 4)}
-              </span>
-            </div>
-          </Link>
-        ))}
+        {result.items.map(item => <TitleCard key={item.id} item={item} type={isTV ? "tv" : "movie"}/>)}
       </div>
       {result.page < result.total && (
         <div className="browse-load-more">
@@ -149,10 +113,10 @@ export default function BrowsePage() {
   };
   return (
     <main className="browse-page">
-      <span className="eyebrow">THE COLLECTION</span>
+
       <div className="browse-header">
         <h1 className="browse-title">
-          {isTV ? "Series worth staying in for." : "Make it a movie night."}
+          {isTV ? "Series" : "Movies"}
         </h1>
         <div className="browse-sort">
           <SlidersHorizontal size={16} />
@@ -178,6 +142,7 @@ export default function BrowsePage() {
       <div className="browse-genres" aria-label="Filter by genre">
         <button
           className={`browse-genre-chip ${!genre ? "active" : ""}`}
+          aria-pressed={!genre}
           onClick={() => update("genre", "")}
         >
           All genres

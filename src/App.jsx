@@ -1,22 +1,21 @@
-import { Routes, Route, useParams, Link } from "react-router-dom";
+import usePagePosition from "./usePagePosition";
+import ListPage from "./pages/ListPage";
+import NewPage from "./pages/NewPage";
+import { Routes, Route, useParams, Link, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import HomePage from "./pages/HomePage";
 import TitlePage from "./pages/TitlePage";
-import LibraryPage from "./pages/LibraryPage";
 import BrowsePage from "./pages/BrowsePage";
 import SearchPage from "./pages/SearchPage";
 import "./App.css";
-import "./reelipse-theme.css";
+import "./cinema.css";
 function DetailRoute({ mediaType }) {
   const { id } = useParams();
-  if (id?.startsWith("bo-")) return <LibraryPage key={id} />;
+  if (!/^[1-9]\d*$/.test(id)) return <Navigate to="/search" replace />;
   return <TitlePage key={`${mediaType}:${id}`} mediaType={mediaType} />;
 }
-function LibraryDetailRoute() {
-  const { id } = useParams();
-  return <LibraryPage key={id} />;
-}
 export default function App() {
+  usePagePosition();
   return (
     <div className="app">
       <a className="skip-link" href="#content">
@@ -25,6 +24,8 @@ export default function App() {
       <Navbar />
       <div id="content">
         <Routes>
+          <Route path="/new" element={<NewPage />} />
+          <Route path="/my-list" element={<ListPage />} />
           <Route path="/" element={<HomePage />} />
           <Route
             path="/movie/:id"
@@ -32,8 +33,6 @@ export default function App() {
           />
           <Route path="/tv/:id" element={<DetailRoute mediaType="tv" />} />
           <Route path="/search" element={<SearchPage />} />
-          <Route path="/library" element={<LibraryPage key="library" />} />
-          <Route path="/library/:id" element={<LibraryDetailRoute />} />
           <Route path="/movies" element={<BrowsePage />} />
           <Route path="/tv-shows" element={<BrowsePage />} />
           <Route
@@ -41,8 +40,8 @@ export default function App() {
             element={
               <main className="detail-page">
                 <div className="player-empty">
-                  <h1>That scene is missing.</h1>
-                  <Link to="/">Back to discover</Link>
+                  <h1>Page not found</h1>
+                  <Link to="/">Back to Home</Link>
                 </div>
               </main>
             }
@@ -52,20 +51,19 @@ export default function App() {
       <footer className="site-footer">
         <div>
           <Link to="/" className="brand">
-            CHANDU<span>FLIX</span>
+            CHANDUFLIX
           </Link>
-          <p>A world of stories. Your place to discover.</p>
+          <p>Movies and series</p>
         </div>
         <div className="footer-navigation">
           <Link to="/movies">Movies</Link>
           <Link to="/tv-shows">Series</Link>
           <Link to="/search">Search</Link>
-          <Link to="/library">BoxOffice library</Link>
         </div>
         <div className="footer-fine">
           <span>© {new Date().getFullYear()} ChanduFlix</span>
           <span>
-            Library metadata from BoxOffice; discovery metadata and imagery by
+            Metadata and imagery by
             TMDB. This product is not endorsed or certified by TMDB. Streaming
             availability varies by title.
           </span>

@@ -1,41 +1,71 @@
 import { useEffect, useState } from "react";
-import { findMedia } from "../mediaLibrary";
+import { findMedia, librarySources, withAlias } from "../mediaLibrary";
+import { Play, RefreshCw, Server } from "lucide-react";
 import MediaPlayer from "./MediaPlayer";
+
+async function fetchServers(query, signal) {
+  const response = await fetch(`/api/sources?${query}`, { signal });
+  if (!response.ok) throw new Error("Stream provider unavailable");
+  return response.json();
+}
+
+function mergeServers(current, incoming) {
+  const sources = [...current];
+  for (const source of incoming) {
+    if (!sources.some(existing => existing.url === source.url))
+      sources.push(withAlias(source, sources.length));
+  }
+  return sources;
+}
 
 export default function NativePlayer({ source, ...props }) {
   if (source) return <MediaPlayer key={source.url} source={source} {...props} />;
   return <DiscoveredPlayer key={JSON.stringify([props.mediaType, props.id, props.season, props.episode])} {...props} />;
 }
 
-function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, releaseYear, title, ...props }) {
+function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...props }) {
   const [result, setResult] = useState({ loading: true, sources: [] });
   const [selected, setSelected] = useState(0);
+  const [openedEmbed, setOpenedEmbed] = useState(null);
+  const [checking, setChecking] = useState(false);
   const [attempt, setAttempt] = useState(0);
+
+  const params = new URLSearchParams({ type: mediaType, id, season, episode });
+  if (imdbId) params.set("imdb", imdbId);
+  const query = params.toString();
 
   useEffect(() => {
     const controller = new AbortController();
-    const query = new URLSearchParams({ type: mediaType, id, season, episode });
-    if (imdbId) query.set("imdb", imdbId);
-    if (title && releaseYear) {
-      query.set("title", title);
-      query.set("year", releaseYear);
-    }
-    const remote = fetch(`/api/sources?${query}`, { signal: controller.signal }).then((response) => {
-      if (!response.ok) throw new Error("Stream provider unavailable");
-      return response.json();
-    });
-    Promise.allSettled([findMedia({ mediaType, id, season, episode }, controller.signal), remote])
+    const remote = fetchServers(query, controller.signal);
+    // Start a known direct file while the optional servers are still resolving.
+    const library = findMedia({ mediaType, id, season, episode }, controller.signal)
+      .then(item => {
+        if (!item || controller.signal.aborted) return null;
+        const sources = librarySources(item).map(withAlias);
+        setResult({ sources, pending: true });
+        return sources;
+      });
+    Promise.allSettled([library, remote])
       .then(([local, provider]) => {
         if (controller.signal.aborted) return;
-        const sources = [];
-        if (local.status === "fulfilled" && local.value)
-          sources.push({ ...local.value, name: local.value.name || "My library" });
-        if (provider.status === "fulfilled")
-          sources.push(...provider.value.sources.filter((item) => !sources.some((existing) => existing.url === item.url)));
+        const sources = mergeServers(local.value || [], provider.value?.sources || []);
         setResult({ sources, error: local.status === "rejected" || provider.status === "rejected" });
       });
     return () => controller.abort();
-  }, [mediaType, id, season, episode, imdbId, title, releaseYear, attempt]);
+  }, [mediaType, id, season, episode, query, attempt]);
+
+  const checkMore = async () => {
+    setChecking(true);
+    try {
+      const remote = await fetchServers(query, AbortSignal.timeout(15000));
+      const sources = mergeServers(result.sources, remote.sources);
+      setResult({ sources, notice: sources.length === result.sources.length ? "No more servers" : "" });
+    } catch {
+      setResult({ ...result, notice: "Try again" });
+    } finally {
+      setChecking(false);
+    }
+  };
 
   const reload = () => {
     setSelected(0);
@@ -54,20 +84,24 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, releaseYear,
       </>}
     </div>
   );
-  if (media.type === "embed") {
-    return (
+  const switchServer = (index) => {
+    setSelected(index);
+    setOpenedEmbed(result.sources[index].url);
+  };
+
+  return <>
+    {media.type === "embed" ? (
       <section className="embed-player" aria-label="Embedded video player">
-        <label>
-          Server
-          <select value={selected} onChange={(event) => setSelected(Number(event.target.value))}>
-            {result.sources.map((source, index) => (
-              <option key={source.url} value={index}>
-                {source.name}{source.quality ? ` · ${source.quality}` : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        <iframe
+        {new URL(media.url).origin === "https://cinesrc.st" && openedEmbed !== media.url ? (
+          <div className="embed-choice">
+            <span className="eyebrow">{media.name} Cinema</span>
+            <h2>{title}</h2>
+            <p>This stream may contain ads. ChanduFlix blocks popups.</p>
+            <button className="primary-button" onClick={() => setOpenedEmbed(media.url)}>
+              <Play size={18} fill="currentColor" /> Play on {media.name}
+            </button>
+          </div>
+        ) : <iframe
           key={media.url}
           src={media.url}
           title={`${title} on ${media.name}`}
@@ -75,22 +109,38 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, releaseYear,
           allowFullScreen
           referrerPolicy="no-referrer"
           sandbox="allow-scripts allow-same-origin allow-presentation"
-        />
+        />}
       </section>
-    );
-  }
-  return <MediaPlayer
-    key={media.url}
-    source={media}
-    title={title}
-    mediaType={mediaType}
-    id={id}
-    season={season}
-    episode={episode}
-    servers={result.sources}
-    serverValue={selected}
-    onServerChange={setSelected}
-    onRefreshSources={reload}
-    {...props}
-  />;
+    ) : (
+      <MediaPlayer
+        key={media.url}
+        source={media}
+        title={title}
+        mediaType={mediaType}
+        id={id}
+        season={season}
+        episode={episode}
+        servers={result.sources}
+        serverValue={selected}
+        onServerChange={switchServer}
+        onRefreshSources={reload}
+        {...props}
+      />
+    )}
+    <div className="server-strip" role="group" aria-label="Playback servers">
+      <span><Server size={18} /> Servers</span>
+      {result.sources.map((source, index) => (
+        <button key={source.url} aria-pressed={selected === index} onClick={() => switchServer(index)}>
+          {selected === index && <Play size={13} fill="currentColor" />}
+          {source.name}
+          {source.quality && <small>{source.quality}</small>}
+        </button>
+      ))}
+      {result.sources.length === 1 && !result.pending && (
+        <button disabled={checking} onClick={checkMore}>
+          <RefreshCw size={14} /> <span aria-live="polite">{checking ? "Checking…" : result.notice || "Check for more"}</span>
+        </button>
+      )}
+    </div>
+  </>;
 }

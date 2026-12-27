@@ -6,6 +6,7 @@ const BASE_URL = "/tmdb";
 const IMAGE_BASE = "https://image.tmdb.org/t/p";
 
 export const TMDB_IMAGE = {
+  feature: (path) => path?.startsWith("https://") ? path : IMAGE_BASE + "/w1280" + path,
   backdrop: (path) =>
     path
       ? path.startsWith("https://")
@@ -32,6 +33,23 @@ async function catalogFetch(url, options) {
   if (!response.ok)
     throw new Error(`Catalog request failed (${response.status})`);
   return response;
+}
+
+// Restrict discovery to releases through today, including returning shows.
+export function recentReleases(type, now = new Date()) {
+  const movie = type === "movie";
+  const date = movie ? "release_date" : "air_date";
+  const start = new Date(now);
+  start.setUTCDate(start.getUTCDate() - (movie ? 29 : 6));
+  const query = new URLSearchParams({
+    api_key: API_KEY,
+    language: "en-US",
+    sort_by: "popularity.desc",
+    [date + ".gte"]: start.toISOString().slice(0, 10),
+    [date + ".lte"]: now.toISOString().slice(0, 10),
+    ...(movie ? { with_release_type: "4" } : { without_genres: "10763,10767" }),
+  });
+  return BASE_URL + "/discover/" + type + "?" + query;
 }
 
 /* Category row endpoints */
@@ -199,3 +217,13 @@ export async function discoverTV({
 }
 
 export default requests;
+
+export async function fetchLogo(type, id, signal) {
+  const res = await catalogFetch(
+    `${BASE_URL}/${type}/${id}/images?api_key=${API_KEY}&include_image_language=en`,
+    { signal },
+  );
+  const { logos } = await res.json();
+  const logo = logos?.find(image => image.width / image.height > 1.45 && image.file_path.endsWith(".png"));
+  return logo ? IMAGE_BASE + "/w500" + logo.file_path : "";
+}

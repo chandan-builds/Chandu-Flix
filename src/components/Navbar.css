@@ -1,162 +1,44 @@
 .site-nav {
-  height: 84px;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: 48px;
-  padding: 0 var(--page-padding);
-  background: #0c0e12f5;
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid #ffffff0b;
+  position:fixed; inset:0 0 auto; z-index:30; height:74px;
+  display:flex; align-items:center; padding:0 var(--page-padding); gap:3vw;
+  background:linear-gradient(#000c,transparent); transition:background-color .3s;
 }
+.site-nav.solid { background-color:#101010fa; }
+.site-nav .brand {display:flex;align-items:center;gap:8px}
+.site-nav .brand img {width:.84em;height:.84em}
 .brand {
-  display: flex;
-  align-items: center;
-  color: #fff;
-  text-decoration: none;
-  font-size: 1.18rem;
-  font-weight: 850;
-  letter-spacing: 1px;
-  gap: 0;
+  color:#ff182d; font:400 2.52rem/1 "Bebas Neue", Impact, sans-serif;
+  letter-spacing:.015em; text-decoration:none; white-space:nowrap;
 }
-.brand > span:last-child {
-  color: #ef5c49;
+.main-links,.nav-tools,.profile-menu summary,.main-links a,.nav-icon {display:flex;align-items:center}
+.main-links {gap:clamp(15px,1.8vw,36px)}
+.main-links a,.nav-icon {color:#e8e8e8;text-decoration:none;font-size:.88rem;min-height:44px;transition:color .2s}
+.main-links a.active,.nav-icon.active {color:white;font-weight:700}
+.main-links a:hover,.nav-icon:hover {color:#bbb}
+.main-links svg {display:none}
+.nav-tools {margin-left:auto;gap:1.5vw}
+.nav-icon {width:40px;justify-content:center}
+.profile-menu {position:relative}
+.profile-menu summary {gap:7px;cursor:pointer;list-style:none;min-height:44px}
+.profile-menu summary::-webkit-details-marker {display:none}
+.profile-menu[open] summary svg {transform:rotate(180deg)}
+.avatar {position:relative;width:34px;height:34px;border-radius:5px;background:linear-gradient(135deg,#168b9c,#075977)}
+.avatar::before,.avatar::after {content:"";position:absolute;top:10px;left:8px;width:4px;height:4px;border-radius:50%;background:white}
+.avatar::after {left:22px}
+.avatar i {position:absolute;left:8px;top:15px;width:18px;height:10px;border-radius:0 0 24px 24px;border-bottom:2px solid white;transform:rotate(-9deg)}
+.profile-menu>div {position:absolute;right:0;top:calc(100% + 6px);width:200px;padding:6px;background:#161616;border:1px solid #ffffff29;border-radius:7px;box-shadow:0 12px 40px #0008}
+.profile-menu a,.profile-menu strong {display:flex;align-items:center;gap:12px;padding:12px;color:white;text-decoration:none;font-size:.87rem}
+.profile-menu strong {border-bottom:1px solid #ffffff25}
+.profile-menu a:hover {background:#303030}
+@media(max-width:920px){
+ .site-nav{height:64px;gap:18px}.brand{font-size:2rem}.main-links{gap:13px}.main-links a{font-size:.78rem}
 }
-.brand-mark {
-  display: grid;
-  place-items: center;
-  background: #ee5948;
-  border-radius: 8px;
-  width: 36px;
-  height: 36px;
-  margin-right: 10px;
-}
-.main-links {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  height: 100%;
-}
-.main-links a {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  color: #a6a9b0;
-  text-decoration: none;
-  font-size: 0.88rem;
-  font-weight: 500;
-  position: relative;
-}
-.main-links a.active {
-  color: #fff;
-}
-.main-links a.active:after {
-  content: "";
-  position: absolute;
-  bottom: 16px;
-  height: 3px;
-  border-radius: 2px;
-  background: #ef5c49;
-  left: 0;
-  right: 0;
-}
-.nav-tools {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  min-width: 0;
-  flex: 1;
-  justify-content: flex-end;
-}
-.nav-search {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border: 1px solid #ffffff1a;
-  background: #ffffff08;
-  padding: 10px 14px;
-  border-radius: 8px;
-  color: #a6a9b0;
-  font-size: 0.8rem;
-  text-decoration: none;
-  width: min(100%, 360px);
-  min-width: 170px;
-  padding: 4px 6px 4px 12px;
-}
-.nav-search input { width: 100%; min-width: 0; border: 0; outline: none; background: transparent; color: #fff; font: inherit; padding: 9px 0; }
-.nav-search:focus-within { border-color: #f27c65; outline: 2px solid #f27c6538; }
-.nav-search button { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border: 0; border-radius: 6px; background: #e85b49; color: white; cursor: pointer; }
-.nav-search kbd {
-  font: inherit;
-  margin-left: 12px;
-}
-.cinema-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.78rem;
-  color: #a6a9b0;
-}
-.main-links .mobile-search {
-  display: none;
-}
-@media (max-width: 1100px) {
-  .site-nav {
-    gap: 20px;
-  }
-  .cinema-label {
-    display: none;
-  }
-  .nav-search span,
-  .nav-search kbd {
-    display: none;
-  }
-  .main-links {
-    gap: 16px;
-  }
-}
-@media (max-width: 600px) {
-  .site-nav {
-    height: 116px;
-    align-items: flex-start;
-    padding-top: 18px;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .brand {
-    font-size: 1.05rem;
-  }
-  .brand-mark {
-    width: 30px;
-    height: 30px;
-  }
-  .main-links {
-    order: 3;
-    flex-basis: 100%;
-    height: 43px;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .main-links a {
-    font-size: 0.86rem;
-  }
-  .main-links a.active:after {
-    bottom: 0;
-  }
-  .main-links .mobile-search {
-    display: flex;
-  }
-  .nav-tools {
-    display: flex;
-    flex: 1;
-    margin-left: auto;
-  }
-  .nav-search { min-width: 0; width: 100%; gap: 4px; padding-left: 8px; }
-  .nav-search input { font-size: 0.75rem; }
-  .nav-search button { width: 30px; height: 30px; }
+@media(max-width:780px){
+ .main-links{position:fixed;inset:auto 0 0;background:#121212fa;padding:6px 3% calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:0;border-top:1px solid #ffffff15}
+ .main-links a{font-size:.64rem;flex-direction:column;justify-content:center;gap:4px;color:#aaa;min-width:40px}
+ .main-links a:last-child{display:flex}
+ .main-links svg{display:block}
+ .main-links a.active svg{color:var(--accent-color)}
+ .nav-tools{gap:14px}.site-nav{height:60px}.avatar{width:32px;height:32px}
+ body{padding-bottom:calc(65px + env(safe-area-inset-bottom))}
 }

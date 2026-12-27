@@ -70,7 +70,7 @@ async function loadListing(path, imdb) {
 
 export async function loadThugTvSources(path, imdb) {
   const velvet = resolveVelvet(path, AbortSignal.timeout(4500)).catch(() => null);
-  const entries = await loadListing(path, imdb);
+  const entries = await loadListing(path, imdb).catch(() => []);
   const citadel = entries.filter((source) =>
     /^server-direct-castle(-tv)?$/.test(source?.id) && source.type === "hls",
   );
