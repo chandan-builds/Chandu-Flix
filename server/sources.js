@@ -48,7 +48,7 @@ export async function resolveSources(query, provider = process.env.STREAM_PROVID
     .filter(Boolean)
     .map((value) => new URL(value).origin));
   if (!Array.isArray(sources)) throw new Error("Invalid stream provider response");
-  return sources.slice(0, 30).flatMap((item, index) => {
+  const normalized = sources.slice(0, 30).flatMap((item, index) => {
     if (!item || typeof item !== "object") return [];
     const url = safeUrl(item.url);
     if (!url) return [];
@@ -77,7 +77,14 @@ export async function resolveSources(query, provider = process.env.STREAM_PROVID
           : [];
       }),
     ];
-  }).concat(fallback).filter((source, index, list) => list.findIndex((other) => other.url === source.url) === index);
+  });
+  // Prefer native playback even when a configured provider lists its iframe first.
+  const ordered = [
+    ...normalized.filter(source => source.type !== "embed"),
+    ...normalized.filter(source => source.type === "embed"),
+    ...fallback,
+  ];
+  return ordered.filter((source, index) => ordered.findIndex(other => other.url === source.url) === index);
 }
 
 async function loadConfiguredSources(provider, path, imdb) {

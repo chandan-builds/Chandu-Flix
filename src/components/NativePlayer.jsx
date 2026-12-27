@@ -96,7 +96,7 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
           <div className="embed-choice">
             <span className="eyebrow">{media.name} Cinema</span>
             <h2>{title}</h2>
-            <p>This stream may contain ads. ChanduFlix blocks popups.</p>
+            <p>{result.sources.every(item => item.type === "embed") && "Built-in playback is unavailable for this title. "}This stream may contain ads. ChanduFlix blocks popups.</p>
             <button className="primary-button" onClick={() => setOpenedEmbed(media.url)}>
               <Play size={18} fill="currentColor" /> Play on {media.name}
             </button>

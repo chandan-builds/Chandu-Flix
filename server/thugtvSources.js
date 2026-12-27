@@ -41,9 +41,7 @@ async function resolveVelvet(path, signal) {
 }
 
 async function resolveKnight(path, entries, signal) {
-  const knight = entries.find((source) =>
-    /^server-direct-(vaplayer|moviebox-edge)(-tv)?$/.test(source?.id),
-  );
+  const knight = entries.find(isKnight);
   if (!knight) return null;
   if (knight.url) return knight;
 
@@ -53,13 +51,21 @@ async function resolveKnight(path, entries, signal) {
   return source?.url ? { ...source, name: "Knight", label: "Knight" } : null;
 }
 
+const isCitadel = source => /^server-direct-castle(-tv)?$/.test(source?.id) &&
+  source.type === "hls" && !!source.url;
+const isKnight = source => /^server-direct-(vaplayer|moviebox-edge)(-tv)?$/.test(source?.id);
+
 async function loadListing(path, imdb) {
   for (const base of [API, SITE_API]) {
     const url = new URL(`${base}/${path}`);
     if (imdb) url.searchParams.set("imdb", imdb);
     try {
       const listing = await streamJson(url, AbortSignal.timeout(4000));
-      if (Array.isArray(listing?.sources)) return listing.sources;
+      // An empty list or an iframe-only response still needs the backup lookup.
+      if (Array.isArray(listing?.sources)) {
+        if (listing.sources.some(source => isCitadel(source) || isKnight(source))) return listing.sources;
+        continue;
+      }
       if (listing !== null) throw new Error("Unexpected stream listing");
     } catch (error) {
       if (base === SITE_API) throw error;
@@ -71,9 +77,7 @@ async function loadListing(path, imdb) {
 export async function loadThugTvSources(path, imdb) {
   const velvet = resolveVelvet(path, AbortSignal.timeout(4500)).catch(() => null);
   const entries = await loadListing(path, imdb).catch(() => []);
-  const citadel = entries.filter((source) =>
-    /^server-direct-castle(-tv)?$/.test(source?.id) && source.type === "hls",
-  );
+  const citadel = entries.filter(isCitadel);
   const [velvetSource, knightSource] = await Promise.all([
     velvet,
     resolveKnight(path, entries, AbortSignal.timeout(3500)).catch(() => null),

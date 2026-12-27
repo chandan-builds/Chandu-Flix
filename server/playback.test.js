@@ -25,3 +25,36 @@ test("a configured provider never falls through to the default embed", async (t)
   assert.deepEqual(await resolveSources(new URLSearchParams("type=movie&id=123"),
     "https://library.example"), []);
 });
+
+test("native streams win over an embed for the same Panchayat episode", async (t) => {
+  const previous = process.env.STREAM_EMBED_ORIGINS;
+  process.env.STREAM_EMBED_ORIGINS = "https://player.example";
+  t.after(() => {
+    if (previous === undefined) delete process.env.STREAM_EMBED_ORIGINS;
+    else process.env.STREAM_EMBED_ORIGINS = previous;
+  });
+  t.mock.method(globalThis, "fetch", async url => {
+    assert.equal(url.pathname, "/tv/101352/5/1");
+    return Response.json({ sources: [
+      { type: "embed", url: "https://player.example/watch" },
+      { type: "hls", url: "https://media.example/episode.m3u8" },
+      { type: "mp4", url: "https://media.example/episode.mp4" },
+    ] });
+  });
+  const sources = await resolveSources(new URLSearchParams("type=tv&id=101352&season=5&episode=1"),
+    "https://provider.example");
+  assert.deepEqual(sources.map(source => source.type), ["hls", "mp4", "embed"]);
+});
+
+test("an empty primary listing still tries the native backup before Nova", async t => {
+  t.mock.method(globalThis, "fetch", async input => {
+    const url = new URL(input);
+    if (url.hostname !== "thugtv.online") return Response.json({ sources: [] });
+    assert.equal(url.pathname, "/api/stream/tv/101352/5/1");
+    return Response.json({ sources: [
+      { id: "server-direct-castle-tv", type: "hls", url: "https://media.example/s5e1.m3u8" },
+    ] });
+  });
+  const sources = await resolveSources(new URLSearchParams("type=tv&id=101352&season=5&episode=1"), null);
+  assert.deepEqual(sources.map(item => item.type), ["hls", "embed"]);
+});
