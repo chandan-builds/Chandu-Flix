@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import { Search, ChevronDown, Check, Clock3, Home, Clapperboard, Tv, Bookmark, Flame } from "lucide-react";
+import { IS_TV, toggleTV } from "../device";
 import "./Navbar.css";
 
 const links = [
@@ -45,11 +46,14 @@ export default function Navbar() {
     </div>
     <div className="nav-tools">
       <NavLink className="nav-icon" to="/search" aria-label="Search" title="Search (/)"><Search size={23}/></NavLink>
-      <details key={pathname} className="profile-menu">
+      <details onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }} key={pathname} className="profile-menu">
         <summary aria-label="Profile menu"><span className="avatar" aria-hidden="true"><i/></span><ChevronDown size={15}/></summary>
         <div onClick={event => { event.currentTarget.parentElement.open = false; }}>
           <strong><Check size={16}/> Chandu</strong>
           <Link to="/my-list"><Bookmark size={16}/> My List</Link>
+          <button type="button" aria-pressed={IS_TV} onClick={toggleTV}><Tv size={16}/> TV mode {IS_TV ? "on" : "off"}</button>
           <Link to="/my-list?view=history"><Clock3 size={16}/> Watch history</Link>
         </div>
       </details>

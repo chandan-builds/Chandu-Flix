@@ -5,19 +5,20 @@ const API_KEY =
 const BASE_URL = "/tmdb";
 const IMAGE_BASE = "https://image.tmdb.org/t/p";
 
+const compact = LOW_MEMORY || navigator.connection?.saveData || window.innerWidth <= 600;
 export const TMDB_IMAGE = {
-  feature: (path) => path?.startsWith("https://") ? path : IMAGE_BASE + "/w1280" + path,
+  feature: (path) => path?.startsWith("https://") ? path : IMAGE_BASE + (compact ? "/w780" : "/w1280") + path,
   backdrop: (path) =>
     path
       ? path.startsWith("https://")
         ? path
-        : `${IMAGE_BASE}/${LOW_MEMORY ? "w1280" : "original"}${path}`
+        : `${IMAGE_BASE}/${compact ? "w780" : "w1280"}${path}`
       : null,
   poster: (path) =>
     path
       ? path.startsWith("https://")
         ? path
-        : `${IMAGE_BASE}/${LOW_MEMORY ? "w342" : "w500"}${path}`
+        : `${IMAGE_BASE}/${compact ? "w342" : "w500"}${path}`
       : null,
   thumbnail: (path) =>
     path

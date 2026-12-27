@@ -4,6 +4,7 @@ import { Search, X } from "lucide-react";
 import requests, { searchMulti } from "../tmdb";
 import TitleCard from "../components/TitleCard";
 import Row from "../components/Row";
+import { IS_TV } from "../device";
 import "./SearchPage.css";
 
 export default function SearchPage() {
@@ -28,7 +29,7 @@ export default function SearchPage() {
         if (draft.trim().length >= 2) setParams({ q: draft.trim(), type }, { replace:true });
       }}>
         <Search size={23}/>
-        <input autoFocus autoComplete="off" aria-label="Search movies and series" placeholder="Movies and series" value={draft}
+        <input type="search" autoFocus={!IS_TV && !navigator.maxTouchPoints} autoComplete="off" aria-label="Search movies and series" placeholder="Movies and series" value={draft}
           maxLength={120} onChange={event => setDraft(event.target.value)}/>
         {draft && <button type="button" aria-label="Clear search" onClick={event => {
           event.currentTarget.form.querySelector("input").focus();
@@ -36,6 +37,15 @@ export default function SearchPage() {
           setParams({}, {replace:true});
         }}><X size={19}/></button>}
       </form>
+      {IS_TV && <div className="remote-keys" role="group" aria-label="Search keyboard">
+        {"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("").map(key =>
+          <button key={key} autoFocus={key === "A"} type="button"
+            onClick={() => setDraft(text => (text + key).slice(0, 120))}>{key}</button>)}
+        <button onClick={() => setDraft(text => (text + " ").slice(0, 120))}>Space</button>
+        <button onClick={() => setDraft(text => text.slice(0, -1))}>Delete</button>
+        <button onClick={() => setDraft("")}>Clear</button>
+        <button onClick={() => document.querySelector(".search-page .browse-card, .search-page .row-poster-container[tabindex], .search-page .browse-genre-chip")?.focus()}>Results ↓</button>
+      </div>}
       {query && <div className="browse-genres">
         {[["all","All"],["movie","Movies"],["tv","Series"]].map(([value,label]) =>
           <button key={value} aria-pressed={type === value} className={"browse-genre-chip" + (type === value ? " active" : "")}

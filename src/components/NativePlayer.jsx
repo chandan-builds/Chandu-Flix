@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { findMedia, librarySources, withAlias, isEmber, emberFailed } from "../mediaLibrary";
 import { Play, RefreshCw, Server } from "lucide-react";
+import { IS_TV } from "../device";
 import MediaPlayer from "./MediaPlayer";
 
 async function fetchServers(query, signal) {
@@ -125,7 +126,7 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
               ? "Popups are blocked. If Ember can’t play, we’ll try another server."
               : <>{onlyEmbeds && "Built-in playback is unavailable for this title. "}This stream may contain ads. ChanduFlix blocks popups.</>}
             </p>
-            <button className="primary-button" onClick={() => setOpenedEmbed(media.url)}>
+            <button autoFocus={IS_TV} className="primary-button" onClick={() => setOpenedEmbed(media.url)}>
               <Play size={18} fill="currentColor" /> Play on {media.name}
             </button>
           </div>
@@ -158,6 +159,9 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
     )}
     <div className="server-strip" role="group" aria-label="Playback servers">
       <span><Server size={18} /> Servers</span>
+      {IS_TV && media.type === "embed" && openedEmbed === media.url && (
+        <button autoFocus onClick={() => frame.current?.focus()}>Enter player</button>
+      )}
       {fallbackNotice && <small role="status">{fallbackNotice}</small>}
       {result.sources.map((source, index) => (
         <button key={source.url} aria-pressed={selected === index} onClick={() => switchServer(index)}>

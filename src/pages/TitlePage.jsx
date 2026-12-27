@@ -1,5 +1,5 @@
 import SaveButton from "../components/SaveButton";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Play, Star, Clock, X } from "lucide-react";
 import {
@@ -8,9 +8,11 @@ import {
   fetchTvSeason,
   TMDB_IMAGE,
 } from "../tmdb";
-import NativePlayer from "../components/NativePlayer";
 import { IS_TV } from "../device";
+import "../components/MediaPlayer.css";
 import "./TitlePage.css";
+
+const NativePlayer = lazy(() => import("../components/NativePlayer"));
 
 export default function TitlePage({ mediaType }) {
   const { id } = useParams();
@@ -117,26 +119,28 @@ export default function TitlePage({ mediaType }) {
           <header className="watch-dialog-header">
             <h2>{title}{mediaType === "tv" ? ` · S${season} E${episode}` : ""}</h2>
             <button className="control-button" aria-label="Close player" onClick={closePlayer}>
-              <X size={24} />
+              <X size={24} />{IS_TV && "Close"}
             </button>
           </header>
-          <NativePlayer
-            mediaType={mediaType}
-            id={id}
-            season={season}
-            episode={episode}
-            imdbId={details.external_ids?.imdb_id || details.imdb_id}
-            title={title}
-            poster_path={details.poster_path}
-            backdrop_path={details.backdrop_path}
-            episodes={episodes.map((item) => ({
-              id: item.episode_number,
-              title: `${item.episode_number} · ${item.name}`,
-              duration: item.runtime ? `${item.runtime} min` : "",
-            }))}
-            episodeValue={episode}
-            onEpisodeChange={(value) => setParams({ season: String(season), episode: String(value) })}
-          />
+          <Suspense fallback={<div className="player-empty" role="status">Loading player…</div>}>
+            <NativePlayer
+              mediaType={mediaType}
+              id={id}
+              season={season}
+              episode={episode}
+              imdbId={details.external_ids?.imdb_id || details.imdb_id}
+              title={title}
+              poster_path={details.poster_path}
+              backdrop_path={details.backdrop_path}
+              episodes={episodes.map((item) => ({
+                id: item.episode_number,
+                title: `${item.episode_number} · ${item.name}`,
+                duration: item.runtime ? `${item.runtime} min` : "",
+              }))}
+              episodeValue={episode}
+              onEpisodeChange={(value) => setParams({ season: String(season), episode: String(value) })}
+            />
+          </Suspense>
         </dialog>
       )}
         <section
@@ -196,7 +200,7 @@ export default function TitlePage({ mediaType }) {
               <h2>Episodes</h2>
             </div>
             <label className="season-label">
-              Season{" "}
+              {IS_TV ? "◀ Season ▶" : "Season"}
               <select
                 value={season}
                 onChange={(event) => {

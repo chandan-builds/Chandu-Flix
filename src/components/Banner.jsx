@@ -3,7 +3,13 @@ import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Info, Play, Star } from "lucide-react";
 import { fetchTrendingAll, fetchLogo, MOVIE_GENRES, TV_GENRES, TMDB_IMAGE } from "../tmdb";
 import SaveButton from "./SaveButton";
+import { IS_TV } from "../device";
 import "./Banner.css";
+
+function focusPlay(node) {
+  if (node && IS_TV && document.activeElement === document.body)
+    node.focus({ preventScroll: true });
+}
 
 function FeatureTitle({ item }) {
   const [logo, setLogo] = useState("");
@@ -60,7 +66,7 @@ export default function Banner() {
       </div>
       <p>{item.overview}</p>
       <div className="feature-actions">
-        <Link className="primary-button" to={path} state={{ play: true }}><Play size={22} fill="currentColor" />Play</Link>
+        <Link ref={focusPlay} className="primary-button" to={path} state={{ play: true }}><Play size={22} fill="currentColor" />Play</Link>
         <Link className="info-button" to={path}><Info size={22} />More Info</Link>
         <SaveButton item={item} path={path}/>
       </div>

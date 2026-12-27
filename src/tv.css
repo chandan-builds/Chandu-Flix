@@ -28,3 +28,85 @@
 .tv .detail-page > dialog[open] ~ * {
   visibility: hidden;
 }
+
+/* Couch viewing distances and safe margins on overscanned displays. */
+html.tv {font-size:clamp(16px,1.17vw,44px);scroll-padding-top:6rem;scroll-padding-bottom:4rem}
+.tv .site-nav {height:4.6rem;background:linear-gradient(#090909,transparent)}
+.tv .site-nav.solid {background:#101010}
+.tv .main-links {gap:.55rem}
+.tv .main-links a,.tv .nav-icon {border-radius:.4rem;min-height:2.6rem;padding:0 .72rem;font-size:1rem}
+.tv .main-links a:focus,.tv .nav-icon:focus,.tv .remote-keys button:focus,
+.tv .browse-genre-chip:focus,.tv .genre-chip:focus,.tv .server-strip button:focus {
+  background:white;color:#101010;outline-offset:0!important;
+}
+.tv .main-links a.active::after {bottom:.1rem}
+.tv .profile-menu>div {width:14rem}
+.tv .profile-menu a,.tv .profile-menu button {font-size:1rem}
+.tv .feature {min-height:68vh;padding-top:6rem;padding-bottom:7rem}
+.tv .feature-copy {width:52%}
+.tv .feature-copy p {max-width:32em;font-size:1rem}
+.tv .feature-actions .primary-button,.tv .feature-actions .info-button {min-height:3rem;padding:0 1.4rem}
+.tv .feature-actions .save-button,.tv .feature-controls button:not(.dot) {width:3rem;height:3rem}
+.tv .feature+.rows-container {margin-top:-4rem}
+.tv .feature-controls {bottom:7rem}
+.tv .feed-tabs {left:calc(var(--page-padding) + 11rem)}
+.tv .feed-tabs button {font-size:.9rem}
+.tv .row h2,.tv .detail-section h2 {font-size:1.45rem;line-height:1.7}
+.tv .row-posters,.tv .cw-posters {padding:12px;margin-inline:-12px;scroll-snap-type:none}
+.tv .row-poster-container,.tv .cw-card {flex-basis:calc((100% - 36px)/4)}
+.tv .row-poster-container.large {flex-basis:calc((100% - 60px)/6)}
+.tv .browse-grid {grid-template-columns:repeat(6,minmax(0,1fr));gap:1.5rem 1rem}
+.tv .browse-card {border-radius:6px}
+.tv .browse-card:focus,.tv .row-poster-container:focus,.tv .cw-card:focus {
+  box-shadow:0 0 0 9px #ee1425;outline-offset:1px!important;
+}
+.tv .title-card .save-button {display:none}
+.tv .browse-card:focus .card-open {opacity:1}
+.tv .browse-card:focus strong,.tv .row-poster-container:focus strong {color:white}
+.tv .player-volume input {width:5rem}
+.tv .player-volume:focus-within::after {content:"↑ ↓";font-weight:700;white-space:nowrap}
+.tv .player-volume .control-button {display:flex}
+.tv .watch-dialog .player-tools {gap:.4rem}
+.tv .watch-dialog .player-controls {padding-inline:4vw}
+.tv .watch-dialog .player-menu {width:min(24rem,90vw);max-height:48vh}
+.tv .watch-dialog .player-menu button {min-height:2.5rem}
+.tv .browse-page,.tv .search-page,.tv .new-page,.tv .detail-page {padding-top:6rem}
+.tv .browse-genres {flex-wrap:nowrap;overflow-x:auto;padding:8px;margin-inline:-8px;scrollbar-width:none}
+.tv .browse-genre-chip,.tv .genre-chip {font-size:1rem;min-height:2.6rem}
+.tv .remote-keys {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.5rem;margin:1rem 0}
+.tv .remote-keys button {
+  border:1px solid #ffffff1a;border-radius:.4rem;background:#292929;color:white;
+  font-weight:650;min-height:2.7rem;cursor:pointer;
+}
+.tv .remote-keys button:nth-last-child(-n+4) {grid-column:span 3;background:#393939}
+.tv .remote-keys button:last-child {background:#c70917}
+.tv .remote-keys button:focus {background:white;color:#111}
+.tv .watch-dialog-header button {display:flex;align-items:center;gap:.45rem;border-radius:2rem;padding:0 1rem}
+.tv .watch-dialog-header,.tv .server-strip {padding:1rem 4vw}
+.tv .server-strip button,.tv .player-controls .control-button {min-height:2.7rem;min-width:2.7rem}
+.tv .player-controls .control-button:focus {background:white;color:#111}
+.tv .player-menu {font-size:1rem}
+.tv .episode-tile {scroll-margin:1rem}
+.tv .episode-tile:focus {background:#303030}
+.tv .detail-copy {width:62%;max-width:44rem}
+.tv .detail-overview {max-width:34em}
+.tv .people-row {flex-wrap:wrap}
+.tv .person {flex:1 0 7rem}
+.tv .person img,.tv .person-placeholder {width:7rem;height:8.5rem}
+@media(max-width:1100px){
+ .tv .wide-label,.tv .feature-controls .dot {display:none}
+ .tv .site-nav {gap:1rem}
+ .tv .main-links a {font-size:.85rem;padding:0 .38rem}
+ .tv .browse-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:780px){
+ .tv .main-links {position:static;flex:1;padding:0;background:none}
+ .tv .main-links svg,.tv .site-nav .brand {display:none}
+ .tv .main-links a {white-space:nowrap}
+ .tv .feature-copy,.tv .detail-copy {width:100%}
+ .tv .feature {padding-top:12rem}
+ .tv .feature-controls {bottom:4rem}
+ .tv .feature+.rows-container {margin-top:0}
+ .tv .remote-keys {grid-template-columns:repeat(6,minmax(0,1fr))}
+ .tv .browse-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+}

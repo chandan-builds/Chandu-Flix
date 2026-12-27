@@ -21,7 +21,7 @@ import { subtitleAsVtt } from "../subtitles";
 import { startAutomatically } from "../autoplay";
 import { IS_TV, LOW_MEMORY } from "../device";
 import { moveFocus } from "../tvRemote";
-import "./MediaPlayer.css";
+
 
 // hls.js keeps everything already watched unless told otherwise, which fills a
 // TV's memory during long sessions.
@@ -459,7 +459,7 @@ export default function MediaPlayer({
     setAutoplayMuted(false);
   };
   // Remote control: with the controls hidden the arrows seek and OK pauses. Up or
-  // down opens the controls, where the arrows move between buttons.
+  // down opens controls in fullscreen. In the dialog, Up reaches Close.
   const remote = (event) => {
     const { key, target } = event;
     const step = key === "ArrowLeft" ? -10 : key === "ArrowRight" ? 10 : 0;
@@ -468,14 +468,19 @@ export default function MediaPlayer({
       else if (key === "Enter") {
         if (autoplayMuted) turnSoundOn();
         else togglePlay();
-      } else if (key === "ArrowUp" || key === "ArrowDown")
+      } else if (key === "ArrowUp" && !document.fullscreenElement)
+        shell.current.closest("dialog")?.querySelector(".watch-dialog-header button")?.focus();
+      else if (key === "ArrowUp" || key === "ArrowDown")
         shell.current.querySelector(".primary-control").focus();
       else return false;
-    } else if (step && target.matches("input[type=range]")) {
-      if (target.max === "1") setPlayerVolume(volume + step / 100);
-      else seek(video.current.currentTime + step);
+    } else if (target.matches(".player-volume input") && (key === "ArrowUp" || key === "ArrowDown")) {
+      setPlayerVolume(volume + (key === "ArrowUp" ? 0.1 : -0.1));
+    } else if (step && target.matches(".timeline-track input")) {
+      seek(video.current.currentTime + step);
     } else if (step || key === "ArrowUp" || key === "ArrowDown") {
-      if (!moveFocus(key) && key === "ArrowUp") shell.current.focus();
+      if (key === "ArrowUp" && target.matches(".timeline-track input") && !document.fullscreenElement)
+        shell.current.closest("dialog")?.querySelector(".watch-dialog-header button")?.focus();
+      else moveFocus(key);
     } else return false;
     event.preventDefault();
     return true;
@@ -556,8 +561,19 @@ export default function MediaPlayer({
   const controlsShown = buffering || !playing || Boolean(menu) || controlsVisible;
   useEffect(() => {
     // Hidden buttons must not keep the focus, or OK would press one unseen.
-    if (IS_TV && !controlsShown) shell.current?.focus();
+    if (IS_TV && !controlsShown && shell.current?.contains(document.activeElement)) shell.current.focus();
   }, [controlsShown]);
+  const menuTrigger = useRef(null);
+  useEffect(() => {
+    if (!IS_TV) return;
+    if (menu) {
+      menuTrigger.current = shell.current?.querySelector('[aria-expanded="true"]');
+      shell.current?.querySelector(".menu-close")?.focus();
+    } else {
+      menuTrigger.current?.focus();
+      menuTrigger.current = null;
+    }
+  }, [menu]);
   const serverPicker = servers.length > 1 && (
     <label>
       Server and quality

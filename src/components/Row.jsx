@@ -2,10 +2,12 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Play, RefreshCw } from "lucide-react";
 import { TMDB_IMAGE } from "../tmdb";
+import { IS_TV } from "../device";
 import "./Row.css";
 export default function Row({ title, subtitle, fetchUrl, isLargeRow = false }) {
   const [result, setResult] = useState({ loading: true, items: [] });
   const [retry, setRetry] = useState(0);
+  const section = useRef(null);
   const rowRef = useRef(null);
   const [overflow, setOverflow] = useState(false);
   useEffect(() => {
@@ -19,7 +21,7 @@ export default function Row({ title, subtitle, fetchUrl, isLargeRow = false }) {
   const navigate = useNavigate();
   useEffect(() => {
     const controller = new AbortController();
-    fetch(fetchUrl, { signal: controller.signal })
+    const load = () => fetch(fetchUrl, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error("Catalog unavailable");
         return response.json();
@@ -34,7 +36,21 @@ export default function Row({ title, subtitle, fetchUrl, isLargeRow = false }) {
       .catch((error) => {
         if (error.name !== "AbortError") setResult({ items: [], error: true });
       });
-    return () => controller.abort();
+    // Keep all rows reachable on a remote, even before they scroll into view.
+    if (IS_TV || !window.IntersectionObserver) {
+      load();
+      return () => controller.abort();
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      load();
+    }, { rootMargin: "650px 0px" });
+    observer.observe(section.current);
+    return () => {
+      observer.disconnect();
+      controller.abort();
+    };
   }, [fetchUrl, retry]);
   const scroll = (direction) =>
     rowRef.current?.scrollBy({
@@ -42,7 +58,7 @@ export default function Row({ title, subtitle, fetchUrl, isLargeRow = false }) {
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   return (
-    <section className={isLargeRow ? "row" : "row landscape"}>
+    <section ref={section} className={isLargeRow ? "row" : "row landscape"}>
       <h2>{title}</h2>
       {subtitle && <p className="row-subtitle">{subtitle}</p>}
       {result.loading ? (

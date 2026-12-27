@@ -12,6 +12,23 @@ A React/Vite cinema with a paginated TMDB discovery catalog, native HLS/MP4 play
 - Responsive layouts and keyboard controls for touch, desktop and large screens.
 
 
+## TV and home theater
+
+Open the profile menu and select TV mode to save a preference on this device.
+Use `/?tv=1` to preview it without saving. Common TV browsers enable it automatically.
+
+- Use arrows to move and OK to select. Up from the featured title opens navigation.
+- Use the on-screen keys to search. Left and Right change season and sort values.
+- In the built-in player, OK plays or pauses, Left and Right seek ten seconds,
+  Down shows controls and Up from the video reaches Close. On the volume slider
+  use Up and Down to adjust volume.
+- Enter player transfers focus to an external provider. The provider controls
+  remote support inside its frame.
+
+Run `npm run test:ui` with Chrome installed for responsive and remote checks.
+Set `TEST_WEBKIT=1` to include WebKit after `npx playwright-core install webkit`.
+The tests use a local catalog fixture and do not stream external videos.
+
 ## Preview
 
 The current production site is [chandu-flix.vercel.app](https://chandu-flix.vercel.app).
