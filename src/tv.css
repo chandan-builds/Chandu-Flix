@@ -110,3 +110,4 @@ html.tv {font-size:clamp(16px,1.17vw,44px);scroll-padding-top:6rem;scroll-paddin
  .tv .remote-keys {grid-template-columns:repeat(6,minmax(0,1fr))}
  .tv .browse-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+.tv #frame-help {flex:1 0 16rem;color:#ccc;line-height:1.4;font-weight:450;font-size:.85rem}

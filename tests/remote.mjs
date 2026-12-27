@@ -68,9 +68,10 @@ async function test(engine) {
         await wait(".embed-choice button:has-text('Play on Ember')");
         await keys("Up","OK");
         await wait("iframe[title*='Ember']");
-        await wait(".server-strip button:focus");
+        await wait(".server-strip button[aria-pressed=true]:focus");
         await keys("Up","OK");
         await page.waitForSelector("dialog", { state: "detached" });
+        await wait(".episode-tile:focus");
         await page.goto("/search?tv=1");
         await wait(".remote-keys button:focus");
         await keys("OK","Right","OK");

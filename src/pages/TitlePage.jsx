@@ -27,8 +27,12 @@ export default function TitlePage({ mediaType }) {
   useEffect(() => {
     if (!playing || !details) return;
     const dialog = watchDialog.current;
+    const opener = document.activeElement;
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      dialog.close();
+      if (IS_TV && opener?.isConnected && opener !== document.body) opener.focus();
+    };
   }, [playing, details]);
   useEffect(() => {
     if (!IS_TV || !playing || !details) return;

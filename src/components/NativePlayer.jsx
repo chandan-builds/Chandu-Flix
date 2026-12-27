@@ -75,6 +75,10 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
   };
   const media = result.sources[selected];
   const frame = useRef(null);
+  const activeServer = useRef(null);
+  useEffect(() => {
+    if (IS_TV && frame.current) activeServer.current?.focus();
+  }, [openedEmbed, media?.url]);
   const [fallbackNotice, setFallbackNotice] = useState("");
   useEffect(() => {
     if (!isEmber(media) || openedEmbed !== media.url) return;
@@ -106,6 +110,7 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
     </div>
   );
   const ember = isEmber(media);
+  const frameHelp = IS_TV && media.type === "embed" && openedEmbed === media.url;
   const onlyEmbeds = result.sources.every(item => item.type === "embed");
   const switchServer = (index) => {
     if (index === selected && ember) return;
@@ -126,6 +131,7 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
               ? "Popups are blocked. If Ember can’t play, we’ll try another server."
               : <>{onlyEmbeds && "Built-in playback is unavailable for this title. "}This stream may contain ads. ChanduFlix blocks popups.</>}
             </p>
+            {IS_TV && ember && <p>Ember may need a pointer to start. For a five-button remote, try another server.</p>}
             <button autoFocus={IS_TV} className="primary-button" onClick={() => setOpenedEmbed(media.url)}>
               <Play size={18} fill="currentColor" /> Play on {media.name}
             </button>
@@ -159,12 +165,12 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
     )}
     <div className="server-strip" role="group" aria-label="Playback servers">
       <span><Server size={18} /> Servers</span>
-      {IS_TV && media.type === "embed" && openedEmbed === media.url && (
-        <button autoFocus onClick={() => frame.current?.focus()}>Enter player</button>
+      {frameHelp && (
+        <button aria-describedby="frame-help" onClick={() => frame.current?.focus()}>Enter player</button>
       )}
       {fallbackNotice && <small role="status">{fallbackNotice}</small>}
       {result.sources.map((source, index) => (
-        <button key={source.url} aria-pressed={selected === index} onClick={() => switchServer(index)}>
+        <button key={source.url} ref={selected === index ? activeServer : null} aria-pressed={selected === index} onClick={() => switchServer(index)}>
           {selected === index && <Play size={13} fill="currentColor" />}
           {source.name}
           {source.quality && <small>{source.quality}</small>}
@@ -175,6 +181,7 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
           <RefreshCw size={14} /> <span aria-live="polite">{checking ? "Checking…" : result.notice || "Check for more"}</span>
         </button>
       )}
+      {frameHelp && <small id="frame-help">External controls may require a pointer or Back. Press ↑ to reach Close before entering.</small>}
     </div>
   </>;
 }
