@@ -1,40 +1,4 @@
 {
-  "movie:615324": {
-    "type": "mp4",
-    "name": "Blender Studio",
-    "quality": "536p",
-    "url": "https://video.blender.org/object-storage/web_videos/6c79205c-bd3a-42b5-a8a2-ce7a2a166154-536.mp4"
-  },
-  "movie:891761": {
-    "type": "mp4",
-    "name": "Blender Studio",
-    "quality": "804p",
-    "url": "https://video.blender.org/object-storage/web_videos/a69d68a5-a0e0-4a80-9d66-49f093c97aaf-804.mp4"
-  },
-  "movie:593048": {
-    "type": "mp4",
-    "name": "Blender Studio",
-    "quality": "804p",
-    "url": "https://video.blender.org/object-storage/web_videos/3d95fb3d-c866-42c8-9db1-fe82f48ccb95-804.mp4"
-  },
-  "movie:420577": {
-    "type": "mp4",
-    "name": "Blender Studio",
-    "quality": "1080p",
-    "url": "https://video.blender.org/object-storage/web_videos/64222c8a-c4c7-4b3b-9850-7fb2078edcf6-1080.mp4"
-  },
-  "movie:406956": {
-    "type": "mp4",
-    "name": "Blender Studio",
-    "quality": "1080p",
-    "url": "https://video.blender.org/object-storage/web_videos/23f3ef79-15dc-44c5-aa45-cf92e78a4509-1080.mp4"
-  },
-  "movie:498482": {
-    "type": "mp4",
-    "name": "Blender Studio",
-    "quality": "1080p",
-    "url": "https://video.blender.org/object-storage/web_videos/7b2eff2a-35f2-4403-9d88-d0dd6e4b5ba1-1080.mp4"
-  },
   "movie:1062079": {
     "quality": "4K · 3840×1608",
     "type": "mp4",

@@ -61,7 +61,7 @@ Movies, Series, and Search load TMDB metadata and page through results on demand
 
 The native player supports HLS, MP4 and WebM. A configured provider can supply multiple servers, quality variants and WebVTT subtitles. Iframe entries use the provider's controls, while Chandu-Flix keeps the server selector and player overlay available.
 
-The native player tries the local media manifest and remote streams. Alternate embedded servers appear below playback. Each server uses a display alias. All external players run in a sandbox that blocks popups. If Ember reports a block or an unavailable stream, it stays selected. On desktop, choose Play on Ember or Retry Ember, wait for the player to load, then press Tab until Play is highlighted and press Enter. This can help when clicking Play triggers a blocked popup. Third-party content may include ads or its own branding.
+The native player tries the local media manifest and remote streams. Alternate embedded servers appear below playback. Each server uses a display alias. All external players run in a sandbox that blocks popups. If the official ThugTV iframe reports blocked or unavailable, ChanduFlix switches to the first other server and displays its name. Third-party content may include ads or its own branding.
 
 To override the default resolver with a source service you have access to, set `STREAM_PROVIDER_URL` on the Vite or Vercel server to its API base. The adapter appends `/movie/<tmdb-id>` or `/tv/<tmdb-id>/<season>/<episode>` and includes an IMDb ID when available. Set `STREAM_PROVIDER_TOKEN` if the service accepts bearer authentication. The service must return resolved HTTPS URLs as `{ "sources": [...] }`; unresolved entries are omitted. Supported source types are `hls`, `mp4`, `webm`, and `embed`. Entries can include `name`, `quality`, `qualityVariants` (objects with `label` and `url`), and `subtitles` (objects with `label`, `language` or `lang`, and `url`).
 
@@ -69,13 +69,9 @@ Set `STREAM_EMBED_ORIGINS` to a comma-separated list of trusted HTTPS iframe ori
 
 `public/media-library.json` can also hold public HTTPS video URLs for TMDB detail routes, keyed by `movie:<id>` or `tv:<id>:<season>:<episode>`.
 
-The [Blender Open Movies channel](https://video.blender.org/video-channels/blender_open_movies/videos) supplies direct MP4s for HERO, Sprite Fright, Spring, Glass Half, Caminandes: Llamigos and The Daily Dweebs. These films play unmodified in the built-in player. Credit goes to (CC) Blender Foundation | [studio.blender.org](https://studio.blender.org/). See the channel's attribution listings and [Sprite Fright license](https://studio.blender.org/projects/sprite-fright/pages/about/).
-
 ## Checks
 
 Run `npm test`, `npm run lint`, `npm run build`, and `npm audit`.
-
-Run `node tests/direct-playback.mjs` with Chrome and Playwright's Firefox and WebKit installed to test the six live streams locally. Set `PLAYBACK_URL` to test a deployment. This check uses real network requests and emulates mobile touch input.
 
 ### 4K playback
 
