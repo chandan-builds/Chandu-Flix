@@ -32,6 +32,7 @@ async function test(engine) {
     await page.route("**/api/sources?*", route => route.fulfill({ json: { sources } }));
     await page.route("**/media-library.json", route => route.fulfill({ json: {} }));
     await page.route("https://embed.thugtv.cc/**", route => route.fulfill({ body: "Test frame" }));
+    await page.route("https://cinesrc.st/**", route => route.fulfill({ body: "Nova frame" }));
     const wait = selector => page.locator(selector).first().waitFor();
     const keys = async (...sequence) => {
       for (const key of sequence) await page.keyboard.press(key === "OK" ? "Enter" : "Arrow" + key);
@@ -68,7 +69,15 @@ async function test(engine) {
         await wait(".embed-choice button:has-text('Play on Ember')");
         await keys("Up","OK");
         await wait("iframe[title*='Ember']");
+        assert.equal(await page.locator("iframe").getAttribute("sandbox"),
+          "allow-scripts allow-same-origin allow-presentation allow-popups");
         await wait(".server-strip button[aria-pressed=true]:focus");
+        if (width === 1280) {
+          await keys("Left", "OK");
+          await wait("iframe[title*='Nova']");
+          assert.equal(await page.locator("iframe").getAttribute("sandbox"),
+            "allow-scripts allow-same-origin allow-presentation");
+        }
         await keys("Up","OK");
         await page.waitForSelector("dialog", { state: "detached" });
         await wait(".episode-tile:focus");

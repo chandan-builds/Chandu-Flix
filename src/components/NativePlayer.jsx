@@ -87,7 +87,7 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
       const next = result.sources.findIndex(source => !isEmber(source));
       if (next < 0) {
         setOpenedEmbed(null);
-        setFallbackNotice("Ember is unavailable with popup protection on.");
+        setFallbackNotice("Ember is unavailable. Please try again.");
         return;
       }
       setFallbackNotice(`Ember unavailable. Switched to ${result.sources[next].name}.`);
@@ -128,7 +128,7 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
             <span className="eyebrow">{media.name} Cinema</span>
             <h2>{title}</h2>
             <p>{ember
-              ? "Popups are blocked. If Ember can’t play, we’ll try another server."
+              ? "Ember may open ads in new tabs or windows. If playback fails, we’ll try another server."
               : <>{onlyEmbeds && "Built-in playback is unavailable for this title. "}This stream may contain ads. ChanduFlix blocks popups.</>}
             </p>
             {IS_TV && ember && <p>Ember may need a pointer to start. For a five-button remote, try another server.</p>}
@@ -144,7 +144,9 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
           allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
           allowFullScreen
           referrerPolicy={ember ? "origin" : "no-referrer"}
-          sandbox="allow-scripts allow-same-origin allow-presentation"
+          sandbox={ember
+            ? "allow-scripts allow-same-origin allow-presentation allow-popups"
+            : "allow-scripts allow-same-origin allow-presentation"}
         />}
       </section>
     ) : (
