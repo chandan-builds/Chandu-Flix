@@ -76,20 +76,25 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
   const media = result.sources[selected];
   const frame = useRef(null);
   const activeServer = useRef(null);
+  const [emberNotice, setEmberNotice] = useState("");
+  const [frameAttempt, setFrameAttempt] = useState(0);
+  const keyboardStart = isEmber(media) && !IS_TV && window.matchMedia("(any-pointer: fine)").matches;
   useEffect(() => {
     if (IS_TV && frame.current) activeServer.current?.focus();
   }, [openedEmbed, media?.url]);
-  const [emberNotice, setEmberNotice] = useState("");
-  const [frameAttempt, setFrameAttempt] = useState(0);
   useEffect(() => {
     if (!isEmber(media) || openedEmbed !== media.url) return;
     const onMessage = event => {
       if (!emberFailed(event, frame.current?.contentWindow)) return;
-      setEmberNotice(event.data.type === "blocked" ? "Ember blocked playback." : "Ember is unavailable.");
+      setEmberNotice(event.data.type === "blocked"
+        ? keyboardStart && event.data.reason === "popups"
+          ? "Retry Ember, then press Tab and Enter to play."
+          : "Ember blocked playback."
+        : "Ember is unavailable.");
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [media, openedEmbed]);
+  }, [media, openedEmbed, keyboardStart]);
 
   if (!media) return (
     <div className="player-empty" role="status">
@@ -127,7 +132,9 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
             <span className="eyebrow">{media.name} Cinema</span>
             <h2>{title}</h2>
             <p>{ember
-              ? "Popups are blocked. You can change servers below."
+              ? keyboardStart
+                ? "Popups are blocked. Once Ember loads, press Tab to highlight Play, then Enter to start."
+                : "Popups are blocked. You can change servers below."
               : <>{onlyEmbeds && "Built-in playback is unavailable for this title. "}This stream may contain ads. ChanduFlix blocks popups.</>}
             </p>
             {IS_TV && ember && <p>Ember may need a pointer to start. For a five-button remote, try another server.</p>}
@@ -139,6 +146,11 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
           ref={frame}
           key={`${media.url}:${frameAttempt}`}
           src={media.url}
+          onLoad={keyboardStart ? event => {
+            const focused = document.activeElement;
+            if (focused === document.body || focused === event.currentTarget.closest("dialog") || focused === activeServer.current)
+              event.currentTarget.focus();
+          } : undefined}
           title={`${title} on ${media.name}`}
           allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
           allowFullScreen

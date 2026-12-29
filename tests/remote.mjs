@@ -31,7 +31,10 @@ async function test(engine) {
     await page.route("https://image.tmdb.org/**", route => route.abort());
     await page.route("**/api/sources?*", route => route.fulfill({ json: { sources } }));
     await page.route("**/media-library.json", route => route.fulfill({ json: {} }));
-    await page.route("https://embed.thugtv.cc/**", route => route.fulfill({ body: "Test frame" }));
+    await page.route("https://embed.thugtv.cc/**", route => route.fulfill({
+      contentType: "text/html",
+      body: `<button onclick="this.textContent='Playing'">Test frame</button>`,
+    }));
     await page.route("https://cinesrc.st/**", route => route.fulfill({ body: "Nova frame" }));
     const wait = selector => page.locator(selector).first().waitFor();
     const keys = async (...sequence) => {
@@ -48,6 +51,25 @@ async function test(engine) {
       }
     }
     if (engine === chromium) {
+      await page.goto("/tv/42");
+      await page.locator(".detail-copy .primary-button").click();
+      await page.locator(".server-strip button:has-text('Ember')").click();
+      await page.locator(".embed-choice button").click();
+      const play = page.frameLocator("iframe[title*='Ember']").locator("button");
+      for (const retry of [false, true]) {
+        if (retry) {
+          await play.evaluate(() => window.parent.postMessage({
+            source: "thugtv", type: "blocked", reason: "popups",
+          }, "*"));
+          await wait(".server-strip [role=status]:has-text('Tab and Enter')");
+          await page.locator(".server-strip button:has-text('Retry Ember')").click();
+        }
+        await page.waitForFunction(() => document.activeElement.matches("iframe[title*='Ember']"));
+        assert.equal(await page.locator("iframe").getAttribute("sandbox"), "allow-scripts allow-same-origin allow-presentation");
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Enter");
+        await play.filter({ hasText: "Playing" }).waitFor();
+      }
       for (const width of [1280, 1920, 3840]) {
         await page.setViewportSize({ width, height: width * 9 / 16 });
         await page.goto("/?tv=1");
