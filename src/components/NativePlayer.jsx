@@ -193,6 +193,9 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
         </button>
       )}
       {frameHelp && <small id="frame-help">External controls may require a pointer or Back. Press ↑ to reach Close before entering.</small>}
+      {media.type === "mp4" && new URL(media.url).origin === "https://video.blender.org" && (
+        <small>CC BY · Blender Foundation · studio.blender.org</small>
+      )}
     </div>
   </>;
 }

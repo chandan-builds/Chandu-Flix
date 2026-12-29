@@ -69,9 +69,13 @@ Set `STREAM_EMBED_ORIGINS` to a comma-separated list of trusted HTTPS iframe ori
 
 `public/media-library.json` can also hold public HTTPS video URLs for TMDB detail routes, keyed by `movie:<id>` or `tv:<id>:<season>:<episode>`.
 
+The [Blender Open Movies channel](https://video.blender.org/video-channels/blender_open_movies/videos) supplies direct MP4s for HERO, Sprite Fright, Spring, Glass Half, Caminandes: Llamigos and The Daily Dweebs. These films play unmodified in the built-in player. Credit goes to (CC) Blender Foundation | [studio.blender.org](https://studio.blender.org/). See the channel's attribution listings and [Sprite Fright license](https://studio.blender.org/projects/sprite-fright/pages/about/).
+
 ## Checks
 
 Run `npm test`, `npm run lint`, `npm run build`, and `npm audit`.
+
+Run `node tests/direct-playback.mjs` with Chrome and Playwright's Firefox and WebKit installed to test the six live streams locally. Set `PLAYBACK_URL` to test a deployment. This check uses real network requests and emulates mobile touch input.
 
 ### 4K playback
 
