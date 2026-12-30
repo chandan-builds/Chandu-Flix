@@ -10,7 +10,17 @@ A React/Vite cinema with a paginated TMDB discovery catalog, native HLS/MP4 play
 - Buffering status and retries for failed native playback.
 - Available audio/subtitle choices, local SRT/VTT subtitle loading, an in-player episode menu, next episode and locally saved progress.
 - Responsive layouts and keyboard controls for touch, desktop and large screens.
+- FrameGuard pop-up protection for embedded players on phones, computers and TVs.
 
+## FrameGuard
+
+Visitors choose **Block pop-ups** or **No thanks** on the first visit. Change that choice under **Profile menu → Pop-up protection**. If local storage is unavailable, the setting lasts for the current page. The default iframe sandbox blocks pop-ups before they open.
+
+For **Ember auto-close**, leave protection on and connect a [helper](frameguard/README.md#ember-auto-close). On PC, approve the site in the desktop extension. On Android Firefox or iPhone Safari, install the Ember userscript through a compatible manager. Reload and choose Ember. The Play screen indicates which mode is available. Auto-close keeps the same iframe and selected server when a pop-up closes. Playback still depends on Ember and its sources.
+
+Open **FrameGuard** in the footer or visit [the demo](http://localhost:5173/frameguard/) during local development. The [integration guide](frameguard/README.md) covers plain HTML and React. The build puts the web kit, extension ZIP and phone helper in `dist/frameguard/`.
+
+Run `npx playwright-core install chromium firefox webkit` once, then `npm run test:frameguard`. The tests use local fixtures, including a silent video and cross-origin player. The desktop test loads the extension. Phone tests inject the packaged script at document start to simulate a userscript manager.
 
 ## TV and home theater
 
@@ -61,7 +71,7 @@ Movies, Series, and Search load TMDB metadata and page through results on demand
 
 The native player supports HLS, MP4 and WebM. A configured provider can supply multiple servers, quality variants and WebVTT subtitles. Iframe entries use the provider's controls, while Chandu-Flix keeps the server selector and player overlay available.
 
-The native player tries the local media manifest and remote streams. Alternate embedded servers appear below playback. Each server uses a display alias. Only Ember can open popups after the viewer chooses Play on Ember. Other external players block popups. All players remain sandboxed. If the official ThugTV iframe reports blocked or unavailable, ChanduFlix switches to the first other server and displays its name. Third-party content may include ads or its own branding.
+The native player tries the local media manifest and remote streams. Alternate embedded servers appear below playback. Only Ember can open pop-ups after the viewer chooses Play on Ember, with a connected helper or with protection disabled. Other external players always block pop-ups. All players remain sandboxed. With protection on, Ember warnings offer a manual retry or server change. With protection off, the original automatic fallback applies. Third-party content may include ads or its own branding.
 
 To override the default resolver with a source service you have access to, set `STREAM_PROVIDER_URL` on the Vite or Vercel server to its API base. The adapter appends `/movie/<tmdb-id>` or `/tv/<tmdb-id>/<season>/<episode>` and includes an IMDb ID when available. Set `STREAM_PROVIDER_TOKEN` if the service accepts bearer authentication. The service must return resolved HTTPS URLs as `{ "sources": [...] }`; unresolved entries are omitted. Supported source types are `hls`, `mp4`, `webm`, and `embed`. Entries can include `name`, `quality`, `qualityVariants` (objects with `label` and `url`), and `subtitles` (objects with `label`, `language` or `lang`, and `url`).
 

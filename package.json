@@ -4,12 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "test": "node --test src/mediaLibrary.test.js src/subtitles.test.js src/autoplay.test.js server/playback.test.js old-tv-css.test.js",
+    "test": "node --test src/mediaLibrary.test.js src/subtitles.test.js src/autoplay.test.js server/playback.test.js old-tv-css.test.js tests/frameguard.test.js",
     "dev": "vite",
     "build": "cross-env NODE_OPTIONS=--max_old_space_size=4096 vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test:ui": "node tests/remote.mjs"
+    "test:ui": "node tests/remote.mjs",
+    "test:frameguard": "node tests/frameguard.mjs && node tests/frameguard-extension.mjs && node tests/ember.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
@@ -29,6 +30,7 @@
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
+    "fflate": "^0.8.4",
     "globals": "^17.6.0",
     "playwright-core": "^1.66.1",
     "vite": "^8.0.12"

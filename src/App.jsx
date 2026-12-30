@@ -59,6 +59,7 @@ export default function App() {
           <Link to="/movies">Movies</Link>
           <Link to="/tv-shows">Series</Link>
           <Link to="/search">Search</Link>
+          <a href="/frameguard/">FrameGuard</a>
         </div>
         <div className="footer-fine">
           <span>© {new Date().getFullYear()} ChanduFlix</span>

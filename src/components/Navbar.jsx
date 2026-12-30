@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
-import { Search, ChevronDown, Check, Clock3, Home, Clapperboard, Tv, Bookmark, Flame } from "lucide-react";
+import { Search, ChevronDown, Check, Clock3, Home, Clapperboard, Tv, Bookmark, Flame, ShieldCheck } from "lucide-react";
 import { IS_TV, toggleTV } from "../device";
+import usePopupProtection from "../usePopupProtection";
+import { setProtection } from "../../frameguard/frameguard.js";
 import "./Navbar.css";
 
 const links = [
@@ -12,6 +14,7 @@ const links = [
 export default function Navbar() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const protection = usePopupProtection();
   const [solid, setSolid] = useState(false);
   useEffect(() => {
     const scroll = () => setSolid(window.scrollY > 24);
@@ -55,6 +58,13 @@ export default function Navbar() {
           <Link to="/my-list"><Bookmark size={16}/> My List</Link>
           <button type="button" aria-pressed={IS_TV} onClick={toggleTV}><Tv size={16}/> TV mode {IS_TV ? "on" : "off"}</button>
           <Link to="/my-list?view=history"><Clock3 size={16}/> Watch history</Link>
+          <button type="button" aria-pressed={protection === true} aria-label="Pop-up protection"
+            onClick={event => {
+              event.stopPropagation();
+              setProtection(!protection);
+            }}>
+            <ShieldCheck size={16}/> Pop-up protection {protection ? "on" : "off"}
+          </button>
         </div>
       </details>
     </div>

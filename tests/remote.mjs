@@ -37,6 +37,16 @@ async function test(engine) {
     const keys = async (...sequence) => {
       for (const key of sequence) await page.keyboard.press(key === "OK" ? "Enter" : "Arrow" + key);
     };
+    await page.goto("/?tv=1");
+    await wait(".frameguard-prompt button:focus");
+    if (engine === chromium) {
+      await wait(".feature-actions");
+      await keys("Right", "Left", "OK");
+      await wait(".feature .primary-button:focus");
+    } else {
+      await page.getByText("No thanks").click();
+    }
+    await page.locator(".frameguard-prompt").waitFor({ state: "detached" });
     for (const [width, height] of [[320,568],[390,844],[844,390],[820,1180],[1366,768],[3840,2160]]) {
       await page.setViewportSize({ width, height });
       for (const [url, selector] of [["/",".feature-actions"],["/movies",".browse-card"],
@@ -44,6 +54,7 @@ async function test(engine) {
         ["/search",".search-page-form"],["/tv/42",".episode-tile"]]) {
         await page.goto(url);
         await wait(selector);
+        assert.equal(await page.locator(".frameguard-prompt").count(), 0);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, url + " at " + width);
       }
     }

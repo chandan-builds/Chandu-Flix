@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "FrameGuard",
+  "version": "1.1.0",
+  "description": "Close new tabs and windows opened by embedded frames on sites you choose.",
+  "permissions": ["webNavigation", "storage"],
+  "background": { "service_worker": "worker.js", "type": "module" },
+  "content_scripts": [{
+    "matches": ["https://chandu-flix.vercel.app/*", "http://127.0.0.1/*", "http://localhost/*"],
+    "js": ["companion.js"],
+    "run_at": "document_start"
+  }],
+  "action": { "default_popup": "panel.html", "default_title": "FrameGuard" }
+}

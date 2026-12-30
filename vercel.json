@@ -4,7 +4,7 @@
       "source": "/tmdb/:path*",
       "destination": "https://api.tmdb.org/3/:path*"
     },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|frameguard/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

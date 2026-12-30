@@ -178,3 +178,4 @@
   text-align: center;
 }
 .embed-choice p { color: var(--text-secondary); line-height: 1.5; margin: 12px 0 20px; }
+.embed-choice .ember-guide {display:block; color:#ddd; font-size:.88rem; line-height:44px; margin:-12px auto 6px; text-underline-offset:3px}

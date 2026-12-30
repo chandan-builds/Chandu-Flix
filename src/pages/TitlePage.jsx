@@ -9,6 +9,7 @@ import {
   TMDB_IMAGE,
 } from "../tmdb";
 import { IS_TV } from "../device";
+import usePopupProtection from "../usePopupProtection";
 import "../components/MediaPlayer.css";
 import "./TitlePage.css";
 
@@ -22,7 +23,9 @@ export default function TitlePage({ mediaType }) {
   const [details, setDetails] = useState(null);
   const [failed, setFailed] = useState(false);
   const { state } = useLocation();
-  const [playing, setPlaying] = useState(state?.play === true);
+  const [playRequested, setPlaying] = useState(state?.play === true);
+  const popupProtection = usePopupProtection();
+  const playing = playRequested && popupProtection !== null;
   const watchDialog = useRef(null);
   useEffect(() => {
     if (!playing || !details) return;
@@ -128,6 +131,7 @@ export default function TitlePage({ mediaType }) {
           </header>
           <Suspense fallback={<div className="player-empty" role="status">Loading player…</div>}>
             <NativePlayer
+              popupProtection={popupProtection}
               mediaType={mediaType}
               id={id}
               season={season}

@@ -26,7 +26,7 @@
 .avatar::before,.avatar::after {content:"";position:absolute;top:10px;left:8px;width:4px;height:4px;border-radius:50%;background:white}
 .avatar::after {left:22px}
 .avatar i {position:absolute;left:8px;top:15px;width:18px;height:10px;border-radius:0 0 24px 24px;border-bottom:2px solid white;transform:rotate(-9deg)}
-.profile-menu>div {position:absolute;right:0;top:calc(100% + 6px);width:200px;padding:6px;background:#161616;border:1px solid #ffffff29;border-radius:7px;box-shadow:0 12px 40px #0008}
+.profile-menu>div {position:absolute;right:0;top:calc(100% + 6px);width:15rem;max-width:90vw;padding:6px;background:#161616;border:1px solid #ffffff29;border-radius:7px;box-shadow:0 12px 40px #0008}
 .profile-menu a,.profile-menu strong {display:flex;align-items:center;gap:12px;padding:12px;color:white;text-decoration:none;font-size:.87rem}
 .profile-menu strong {border-bottom:1px solid #ffffff25}
 .profile-menu a:hover {background:#303030}

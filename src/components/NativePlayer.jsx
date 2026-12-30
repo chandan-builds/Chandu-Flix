@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { findMedia, librarySources, withAlias, isEmber, emberFailed } from "../mediaLibrary";
 import { Play, RefreshCw, Server } from "lucide-react";
 import { IS_TV } from "../device";
+import { sandboxFor } from "../../frameguard/frameguard.js";
+import useEmberMode from "../useEmberMode";
 import MediaPlayer from "./MediaPlayer";
 
 async function fetchServers(query, signal) {
@@ -19,12 +21,37 @@ function mergeServers(current, incoming) {
   return sources;
 }
 
+// The phone helper needs site access on both origins. Keep the frame
+// non-interactive until the helper inside this exact player answers.
+function ScriptPlayer({ frameRef, onMissing, ...attributes }) {
+  const [ready, setReady] = useState(false);
+  useLayoutEffect(() => {
+    const timer = setTimeout(() => onMissing(true), 6000);
+    const confirm = event => {
+      if (event.origin !== "https://embed.thugtv.cc" || !frameRef.current ||
+          event.source !== frameRef.current.contentWindow || event.data !== "frameguard:ember-ready") return;
+      clearTimeout(timer);
+      setReady(true);
+    };
+    window.addEventListener("message", confirm);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("message", confirm);
+    };
+  }, [frameRef, onMissing]);
+  return <>
+    {!ready && <div className="player-empty" role="status">Connecting to FrameGuard…</div>}
+    <iframe {...attributes} ref={frameRef} name="frameguard-ember"
+      style={ready ? undefined : { display: "none" }} />
+  </>;
+}
+
 export default function NativePlayer({ source, ...props }) {
   if (source) return <MediaPlayer key={source.url} source={source} {...props} />;
   return <DiscoveredPlayer key={JSON.stringify([props.mediaType, props.id, props.season, props.episode])} {...props} />;
 }
 
-function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...props }) {
+function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, popupProtection, ...props }) {
   const [result, setResult] = useState({ loading: true, sources: [] });
   const [selected, setSelected] = useState(0);
   const [openedEmbed, setOpenedEmbed] = useState(null);
@@ -74,6 +101,13 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
     setAttempt((value) => value + 1);
   };
   const media = result.sources[selected];
+  const ember = isEmber(media);
+  const [scriptMissing, setScriptMissing] = useState(false);
+  const helper = useEmberMode(popupProtection);
+  const mode = !ember || (helper === "script" && scriptMissing) ? "block" : helper;
+  // Reconfirm Ember when another tab changes its permissions. The old
+  // document must go away before the new sandbox can take effect.
+  const embedKey = ember ? `${media.url}|${mode}` : media?.url;
   const frame = useRef(null);
   const activeServer = useRef(null);
   useEffect(() => {
@@ -81,9 +115,17 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
   }, [openedEmbed, media?.url]);
   const [fallbackNotice, setFallbackNotice] = useState("");
   useEffect(() => {
-    if (!isEmber(media) || openedEmbed !== media.url) return;
+    if (!ember || openedEmbed !== embedKey) return;
     const onMessage = event => {
       if (!emberFailed(event, frame.current?.contentWindow)) return;
+      // A provider warning can precede successful playback. Keep the same
+      // iframe, playback position and selected server until the viewer acts.
+      if (mode !== "off") {
+        setFallbackNotice(mode === "extension" && event.data.reason === "popups"
+          ? "Ember reported blocked pop-ups. Check the pop-up icon in your address bar and retry, or choose another server."
+          : "Ember reported a playback issue. You can retry or choose another server.");
+        return;
+      }
       const next = result.sources.findIndex(source => !isEmber(source));
       if (next < 0) {
         setOpenedEmbed(null);
@@ -96,7 +138,7 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [media, openedEmbed, result.sources]);
+  }, [ember, embedKey, openedEmbed, result.sources, mode]);
 
   if (!media) return (
     <div className="player-empty" role="status">
@@ -109,9 +151,17 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
       </>}
     </div>
   );
-  const ember = isEmber(media);
-  const frameHelp = IS_TV && media.type === "embed" && openedEmbed === media.url;
+  const frameHelp = IS_TV && media.type === "embed" && openedEmbed === embedKey;
   const onlyEmbeds = result.sources.every(item => item.type === "embed");
+  const frameProps = media.type === "embed" && {
+    src: media.url,
+    "data-frameguard-ember": ember ? mode : undefined,
+    title: `${title} on ${media.name}`,
+    allow: "autoplay; fullscreen; picture-in-picture; encrypted-media",
+    allowFullScreen: true,
+    referrerPolicy: ember ? "origin" : "no-referrer",
+    sandbox: sandboxFor("allow-scripts allow-same-origin allow-presentation allow-popups", mode === "block"),
+  };
   const switchServer = (index) => {
     if (index === selected && ember) return;
     setFallbackNotice("");
@@ -123,31 +173,34 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
   return <>
     {media.type === "embed" ? (
       <section className="embed-player" aria-label="Embedded video player">
-        {(ember || new URL(media.url).origin === "https://cinesrc.st") && openedEmbed !== media.url ? (
+        {(ember || new URL(media.url).origin === "https://cinesrc.st") && openedEmbed !== embedKey ? (
           <div className="embed-choice">
             <span className="eyebrow">{media.name} Cinema</span>
             <h2>{title}</h2>
-            <p>{ember
+            <p>{mode === "off"
               ? "Ember may open ads in new tabs or windows. If playback fails, we’ll try another server."
-              : <>{onlyEmbeds && "Built-in playback is unavailable for this title. "}This stream may contain ads. ChanduFlix blocks popups.</>}
+              : mode === "extension" || mode === "script"
+              ? "FrameGuard will close detected pop-ups and keep Ember open. A new tab may appear briefly."
+              : ember && scriptMissing
+              ? "FrameGuard couldn’t connect to Ember. Pop-ups will stay blocked. Check site access and reload to try again."
+              : ember
+              ? "FrameGuard will block pop-ups before they open. Connect a helper for automatic closing."
+              : <>{onlyEmbeds && "Built-in playback is unavailable for this title. "}This stream may contain ads. ChanduFlix blocks pop-ups.</>}
             </p>
+            {ember && mode === "block" && <a className="ember-guide" href="/frameguard/#ember" target="_blank" rel="noopener noreferrer">
+              {scriptMissing ? "Check helper permissions" : "Set up auto-close"}
+            </a>}
             {IS_TV && ember && <p>Ember may need a pointer to start. For a five-button remote, try another server.</p>}
-            <button autoFocus={IS_TV} className="primary-button" onClick={() => setOpenedEmbed(media.url)}>
+            <button autoFocus={IS_TV} className="primary-button" onClick={() => {
+              setFallbackNotice("");
+              setOpenedEmbed(embedKey);
+            }}>
               <Play size={18} fill="currentColor" /> Play on {media.name}
             </button>
           </div>
-        ) : <iframe
-          ref={frame}
-          key={media.url}
-          src={media.url}
-          title={`${title} on ${media.name}`}
-          allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-          allowFullScreen
-          referrerPolicy={ember ? "origin" : "no-referrer"}
-          sandbox={ember
-            ? "allow-scripts allow-same-origin allow-presentation allow-popups"
-            : "allow-scripts allow-same-origin allow-presentation"}
-        />}
+        ) : mode === "script"
+          ? <ScriptPlayer key={embedKey} frameRef={frame} onMissing={setScriptMissing} {...frameProps} />
+          : <iframe key={embedKey} ref={frame} {...frameProps} />}
       </section>
     ) : (
       <MediaPlayer
@@ -171,6 +224,9 @@ function DiscoveredPlayer({ mediaType, id, season, episode, imdbId, title, ...pr
         <button aria-describedby="frame-help" onClick={() => frame.current?.focus()}>Enter player</button>
       )}
       {fallbackNotice && <small role="status">{fallbackNotice}</small>}
+      {fallbackNotice && ember && openedEmbed === embedKey && (
+        <button onClick={() => { setOpenedEmbed(null); setFallbackNotice(""); }}>Retry Ember</button>
+      )}
       {result.sources.map((source, index) => (
         <button key={source.url} ref={selected === index ? activeServer : null} aria-pressed={selected === index} onClick={() => switchServer(index)}>
           {selected === index && <Play size={13} fill="currentColor" />}
